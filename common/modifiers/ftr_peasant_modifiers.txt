@@ -1,0 +1,52 @@
+#########################################
+# For The Republic: Peasant Republic    #
+#########################################
+
+# Self-rule dividend county modifiers. The head of a Peasant Republic grants one of them to every county of the realm
+# once a year (ftr_peasant_grant_dividend_effect), each lasting one year, so they are replaced and never stack.
+# County modifier template: coronation_loyal_to_the_crown_modifier in common/modifiers/10_ach_modifiers.txt:516-521
+# (popular_opinion_add, levy_size and prosperity_growth_factor on a county), added by script in
+# events/activities/coronation_activity/coronation_events_6.txt:9603-9606.
+# All numbers are drafts from DESIGN.md and live in common/script_values/ftr_peasant_values.txt, because the
+# _effects loc strings print them from there. Script value inside a static modifier template:
+# county_fertility_growth_mult = medium_county_fertility_growth_gain in hc_7000_dev_boost,
+# common/modifiers/00_activity_hold_court_modifiers.txt:73-77.
+
+# Popular opinion at or above the content threshold and prosperity below the maximum.
+# Control growth template: monthly_control_change_when_below_baseline_mult = 0.1 in hunt_protected_peasants_modifier,
+# common/modifiers/00_activity_hunt_modifiers.txt:85-89 (growth only, no control baseline, by design).
+# Settlement size template: county_capital_province_size_baseline_add in gdp_republic_civic_works_settlement_modifier,
+# common/modifiers/gdp_republic_modifiers.txt:959-962. Kept small because village districts reward small settlements.
+# Levy reinforcement on a county: only the engine-applied control level modifiers use it (common/modifiers/00_basic_modifiers.txt:1190-1194).
+ftr_peasant_dividend_growth_modifier = {
+	icon = county_modifier_prosperity_positive
+	prosperity_growth_factor = ftr_peasant_dividend_prosperity_growth_value
+	county_capital_province_size_baseline_add = ftr_peasant_dividend_settlement_size_value
+	monthly_control_change_when_below_baseline_mult = ftr_peasant_dividend_control_growth_value
+	levy_size = ftr_peasant_dividend_levy_size_value
+	levy_reinforcement_rate = ftr_peasant_dividend_levy_reinforcement_value
+}
+
+# Popular opinion at or above the content threshold and prosperity already at max_prosperity_level.
+# DESIGN.md swaps only the prosperity growth for farming tax, so every other part equals the growth version,
+# settlement size included. Otherwise a county at 100 prosperity would lose its settlement size baseline and
+# get it back whenever prosperity dips. Template for a farming tax county modifier:
+# tour_liege_extra_taxation_county_modifier in common/modifiers/00_activity_tour_modifiers.txt:98-102.
+ftr_peasant_dividend_tax_modifier = {
+	icon = stewardship_positive
+	agricultural_tax_mult = ftr_peasant_dividend_agricultural_tax_value
+	county_capital_province_size_baseline_add = ftr_peasant_dividend_settlement_size_value
+	monthly_control_change_when_below_baseline_mult = ftr_peasant_dividend_control_growth_value
+	levy_size = ftr_peasant_dividend_levy_size_value
+	levy_reinforcement_rate = ftr_peasant_dividend_levy_reinforcement_value
+}
+
+# Popular opinion below the unrest threshold: prosperity really goes down every month.
+# prosperity_decline is the vanilla key for a monthly loss (loc MOD_MONTHLY_PROSPERITY_DECLINE,
+# localization/english/modifiers/modifiers_l_english.yml:1133). prosperity_growth_factor would only slow growth.
+# Template: county_control_level_6 in common/modifiers/00_basic_modifiers.txt:1143-1148 (prosperity_decline = -0.25),
+# icon from hc_7000_dev_reduction in common/modifiers/00_activity_hold_court_modifiers.txt:78-82.
+ftr_peasant_dividend_decline_modifier = {
+	icon = county_modifier_prosperity_negative
+	prosperity_decline = ftr_peasant_dividend_prosperity_decline_value
+}

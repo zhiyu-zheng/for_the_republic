@@ -1,0 +1,40 @@
+#########################################
+# For The Republic: Peasant Republic    #
+#########################################
+
+# Simple scripted trigger template: landed_republican_trigger in common/scripted_triggers/gdp_republic_triggers.txt:184-187.
+
+# Scope: a character. True for the head of the assembly of a Peasant Republic.
+# Only the head grants the self-rule dividend, because republican vassals hold the same type law as their liege.
+# Head template: gdp_is_assembly_head_trigger in common/scripted_triggers/gdp_republic_triggers.txt:189-199.
+ftr_peasant_is_dividend_head_trigger = {
+	gdp_is_assembly_head_trigger = yes
+	has_realm_law = ftr_republic_type_peasant
+}
+
+# Scope: a county title. True if the county is content enough to earn the dividend.
+# Template: capital_county ?= { popular_opinion > 0 } in common/laws/04_republic_laws.txt:326.
+ftr_peasant_county_content_trigger = {
+	popular_opinion >= ftr_peasant_dividend_content_threshold_value
+}
+
+# Scope: a county title. True if the county is unhappy and loses prosperity instead.
+ftr_peasant_county_unrest_trigger = {
+	popular_opinion < ftr_peasant_dividend_unrest_threshold_value
+}
+
+# Scope: a county title. True if prosperity can still grow.
+# Template: prosperity_level < max_prosperity_level on a county in common/council_tasks/00_steward_tasks.txt:439-441.
+ftr_peasant_county_below_max_prosperity_trigger = {
+	prosperity_level < max_prosperity_level
+}
+
+# Scope: a county title. True if the county carries any of the three dividend modifiers.
+# Template: has_county_modifier in common/scripted_effects/00_county_corruption_effects.txt:19-22.
+ftr_peasant_county_has_dividend_trigger = {
+	OR = {
+		has_county_modifier = ftr_peasant_dividend_growth_modifier
+		has_county_modifier = ftr_peasant_dividend_tax_modifier
+		has_county_modifier = ftr_peasant_dividend_decline_modifier
+	}
+}

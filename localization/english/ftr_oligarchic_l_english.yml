@@ -1,0 +1,25 @@
+﻿l_english:
+ # Republic type law (common/laws/ftr_republic_type_oligarchic.txt)
+ ftr_republic_type_oligarchic:0 "Oligarchic Republic"
+ ftr_republic_type_oligarchic_effects:0 "$EFFECT_LIST_BULLET$#indent_newline:3 On adoption, every [noble_family|E] of the [realm|E] and your own [house|E] are inscribed in the Golden Book, and the [assembly|E] becomes the [GetLaw( 'ftr_republic_assembly_composition_golden_book' ).GetName]#!\n$EFFECT_LIST_BULLET$#indent_newline:3 Golden Book [houses|E] gain [GetModifier('ftr_golden_book_house_modifier').GetNameWithTooltip]#!\n$EFFECT_LIST_BULLET$#indent_newline:3 Every [assembly|E] member has #N -10#! [opinion|E] of you#!\n$EFFECT_LIST_BULLET$#indent_newline:3 Lost if the [assembly|E] becomes [GetLaw( 'republic_assembly_authority_ceremonial' ).GetName] or you adopt [GetLaw( 'republican_despot_succession_law' ).GetName]#!\n$EFFECT_LIST_BULLET$#indent_newline:3 Leaving it by choice, including through [GetLaw( 'republican_despot_succession_law' ).GetName], costs [prestige_i]#N [EmptyScope.ScriptValue( 'ftr_oligarchic_exit_prestige_loss_value' )|0]#! and [treasury_i]#N -[EmptyScope.ScriptValue( 'ftr_oligarchic_exit_treasury_loss_value' )|0]#!, gives Golden Book [noble_family|E] holders #N -30#! [opinion|E] of you for [EmptyScope.ScriptValue( 'ftr_oligarchic_exit_opinion_years_value' )|0] years, and bars your [primary_title|E] from adopting it again for [EmptyScope.ScriptValue( 'ftr_oligarchic_cooldown_years_value' )|0] years. Losing [duchy|E] [title_tier|E] or your [republic|E] [government|E] carries no penalty#!\n\n#weak A republic in the image of Venice after the closing of the Great Council. Only the families inscribed in the Golden Book sit in the assembly and share in its trade, and the head of state is merely first among equals.#!"
+ ftr_oligarchic_cooldown_tt:0 "Your [primary_title|E] has not left the [GetLaw( 'ftr_republic_type_oligarchic' ).GetName] in the last [EmptyScope.ScriptValue( 'ftr_oligarchic_cooldown_years_value' )|0] years"
+
+ # Assembly composition law (common/laws/ftr_republic_assembly_laws.txt)
+ ftr_republic_assembly_composition_golden_book:0 "Golden Book Assembly"
+ ftr_republic_assembly_composition_golden_book_effects:0 "Major Members:\n$EFFECT_LIST_BULLET$[noble_family|E] holders whose [house|E] is in the Golden Book\nMinor Members:\n$EFFECT_LIST_BULLET$None\n\nOnly available to the [GetLaw( 'ftr_republic_type_oligarchic' ).GetName]\n\n#weak Only the families inscribed in the Golden Book may sit in the [assembly|E]. Families that rise later stay outside.#!"
+
+ # House modifier (common/modifiers/ftr_oligarchic_modifiers.txt)
+ ftr_golden_book_house_modifier:0 "Inscribed in the Golden Book"
+ ftr_golden_book_house_modifier_desc:0 "This [house|E] is inscribed in the Golden Book of its republic and shares in the rule and the trade of the oligarchy."
+
+ # Opinion modifiers (common/opinion_modifiers/ftr_oligarchic_opinion_modifiers.txt)
+ ftr_oligarchic_assembly_opinion:0 "Merely First Among Equals"
+ ftr_oligarchic_exit_opinion:0 "Abandoned the Golden Book"
+
+ # Game log lines written by debug_log (ARCHITECTURE 3.0, common/scripted_effects/ftr_oligarchic_effects.txt)
+ ftr_debug_log_oligarchic_adopt:0 "(FTR) Oligarchy adopted: [ftr_log_head.GetName]"
+ ftr_debug_log_oligarchic_golden_book:0 "(FTR) Golden book registered: [ftr_log_head.GetName], [ftr_log_golden_book_house_count|0] houses inscribed"
+ ftr_debug_log_oligarchic_add:0 "(FTR) Oligarchic refresh, add: [ftr_log_head.GetName], golden book house modifiers and assembly opinion renewed"
+ ftr_debug_log_oligarchic_removal:0 "(FTR) Oligarchic refresh, removal: flag and assembly opinion removed from [ftr_log_head.GetName]"
+ ftr_debug_log_oligarchic_cooldown:0 "(FTR) Oligarchy cooldown: [ftr_log_title.GetName] cannot adopt the oligarchy again for [EmptyScope.ScriptValue( 'ftr_oligarchic_cooldown_years_value' )|0] years"
+ ftr_debug_log_oligarchic_leave:0 "(FTR) Oligarchy left: [ftr_log_head.GetName], exit penalty charged [ftr_log_exit_penalty|0], golden book cleared [ftr_log_golden_book_cleared|0] (1 yes, 0 no)"

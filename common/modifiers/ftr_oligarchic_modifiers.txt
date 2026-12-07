@@ -1,0 +1,19 @@
+###########################################
+# For The Republic: Oligarchic Republic   #
+# modifiers                               #
+###########################################
+
+# House modifier for every house registered in the golden book. A house modifier applies to every member of the house.
+# Added with a one-year duration and re-applied every quarter by ftr_oligarchic_refresh_effect, removed on leaving the oligarchy.
+# Template: gdp_secret_information_house_modifier in common/modifiers/gdp_republic_modifiers.txt:431-435
+# (trade_competitiveness_mult and diplomacy on a house modifier). trade_capacity_mult and trade_post_limit_add on house members:
+# any_house_member_modifier in common/house_aspirations/gdp_republic_ambitions.txt:106-109.
+# monthly_prestige_gain_mult: common/modifiers/gdp_republic_modifiers.txt:420.
+ftr_golden_book_house_modifier = {
+	icon = competitiveness_positive
+	trade_competitiveness_mult = 0.2
+	trade_capacity_mult = 0.1
+	trade_post_limit_add = 1
+	monthly_prestige_gain_mult = 0.15
+	diplomacy = 2
+}

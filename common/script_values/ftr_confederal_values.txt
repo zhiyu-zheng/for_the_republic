@@ -1,0 +1,106 @@
+##########################################
+# For The Republic: Confederal Republic  #
+##########################################
+
+# Every tunable number of the Confederal Republic lives here (or in ftr_confederal_modifiers.txt for the
+# per-unit numbers of the scripted modifiers), so a rebalance never has to touch the law or the effects.
+# Numbers are drafts from doc/DESIGN.md, section "### 邦联共和国".
+
+### Law modifier block
+# A law modifier may read a named script value, template: prosperity_growth_factor = small_prosperity_growth_gain
+# in common/laws/04_republic_laws.txt:24, with the constant defined in common/script_values/00_basic_values.txt:1573.
+
+# Vassal limit cap raise. Vanilla republics cap the vassal limit by tier law (04_republic_laws.txt:808, :921, :1035).
+ftr_confederal_vassal_limit_max_value = 15
+# Opinion of republican vassals towards the head.
+ftr_confederal_republican_vassal_opinion_value = 15
+# Share of republican vassal levies sent to the head. Vanilla republics take none by default,
+# whether an add modifier works on a zero base is a test item (ARCHITECTURE.md section 6).
+ftr_confederal_republican_levy_contribution_value = 0.2
+# Republican vassal tax contribution cut, negative on purpose (vanilla negative precedent: common/governments/00_government_types.txt:621).
+ftr_confederal_republican_tax_contribution_value = -0.25
+
+### Scripted modifiers (per counted unit, the scale is the count below)
+
+# Title men-at-arms cap per landed republican direct vassal.
+ftr_confederal_title_maa_per_vassal_value = 1
+# Monthly prestige per republican vassal whose capital county is at or above medium prosperity.
+# Republics have -50% prestige gain from government, which also applies to this.
+ftr_confederal_prestige_per_vassal_capital_value = 0.25
+
+### Counts used as modifier scales
+# Scope: the head of the assembly.
+# Count template: hre_potential_prince_electors_value in common/script_values/00_decision_values.txt:184-190.
+
+# Landed republican direct vassals, one title men-at-arms regiment each.
+ftr_confederal_landed_republican_vassal_count_value = {
+	value = 0
+	every_vassal = {
+		limit = { ftr_confederal_counted_vassal_trigger = yes }
+		add = 1
+	}
+}
+
+# Republican direct vassals whose capital county is at or above medium prosperity.
+ftr_confederal_prosperous_vassal_capital_count_value = {
+	value = 0
+	every_vassal = {
+		limit = { ftr_confederal_prosperous_vassal_capital_trigger = yes }
+		add = 1
+	}
+}
+
+### Revocation penalty
+# Charged after a successful revocation of a county or higher title from a republican vassal.
+
+# Tyranny gain, template: major_tyranny_gain = major_tyranny_value in common/script_values/00_basic_values.txt:1435-1440.
+ftr_confederal_revocation_tyranny_value = major_tyranny_value
+# Prestige paid, positive so the law description can show it. Same size as major_prestige_loss (350).
+ftr_confederal_revocation_prestige_cost_value = major_prestige_value
+# Negative form used by add_prestige. Template: major_prestige_loss in common/script_values/00_basic_values.txt:1070-1073.
+ftr_confederal_revocation_prestige_loss_value = {
+	value = 0
+	subtract = ftr_confederal_revocation_prestige_cost_value
+}
+
+# Scope: the head, during the revocation penalty (needs scope:previous_holder). Number of republican direct vassals
+# who get ftr_confederal_revocation_opinion, written to the log line only.
+# Count template: hre_potential_prince_electors_value in common/script_values/00_decision_values.txt:184-190.
+ftr_confederal_revocation_witness_count_value = {
+	value = 0
+	every_vassal = {
+		limit = { ftr_confederal_revocation_witness_trigger = yes }
+		add = 1
+	}
+}
+
+### AI
+# Scale 0 to 3 like the vanilla type values in common/script_values/gdp_republic_ai_values.txt:6-160.
+
+# A realm with at least this many landed republican direct vassals likes the type.
+ftr_confederal_ai_min_vassals_value = 5
+
+# Template: ai_will_do_republic_type_noble_value in common/script_values/gdp_republic_ai_values.txt:127-154.
+ftr_confederal_ai_will_do_value = {
+	value = 0
+	# Big realms run on vassals, which is what this type rewards.
+	if = {
+		limit = {
+			highest_held_title_tier >= tier_kingdom
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			ftr_confederal_landed_republican_vassal_count_value >= ftr_confederal_ai_min_vassals_value
+		}
+		add = 1
+	}
+
+	# Extra scoring to make sure we are more likely to keep the current type, and not swap back and forth.
+	# Template: gdp_republic_ai_values.txt:149-153.
+	if = {
+		limit = { has_realm_law = ftr_republic_type_confederal }
+		add = gdp_ai_keep_republic_type_extra_score_value
+	}
+}

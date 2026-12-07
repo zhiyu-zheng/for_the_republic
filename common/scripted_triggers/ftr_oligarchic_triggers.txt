@@ -1,0 +1,58 @@
+###########################################
+# For The Republic: Oligarchic Republic   #
+# scripted triggers                       #
+###########################################
+
+# Simple scripted trigger template: landed_republican_trigger in common/scripted_triggers/gdp_republic_triggers.txt:184-187.
+
+# Scope: a character (the head of the assembly).
+# The head's own conditions for holding the oligarchy: duchy tier or above, an assembly that is not ceremonial,
+# and no despot succession. Used by the law's can_keep, by its can_pass (so a head cannot pass a type that would be
+# lost again within a month and trigger the exit penalty) and by the AI value.
+# The ceremonial authority itself requires despot succession (common/laws/04_republic_laws.txt:1700), both are listed
+# so the tooltip names whichever one the head holds.
+# Law keys: republic_assembly_authority_ceremonial (common/laws/04_republic_laws.txt:1682),
+# republican_despot_succession_law (common/laws/00_succession_laws.txt:1080), checked with has_realm_law as in
+# common/council_tasks/00_court_chaplain_tasks.txt:826.
+ftr_oligarchic_head_conditions_trigger = {
+	highest_held_title_tier >= tier_duchy
+	NOT = { has_realm_law = republic_assembly_authority_ceremonial }
+	NOT = { has_realm_law = republican_despot_succession_law }
+}
+
+# Scope: a character. True for the head of the assembly of an oligarchic republic.
+# Republican vassals hold the same type law as their liege, so the head test is needed to pick out the head.
+ftr_oligarchic_is_head_trigger = {
+	gdp_is_assembly_head_trigger = yes
+	has_realm_law = ftr_republic_type_oligarchic
+}
+
+# Scope: a character losing the oligarchy (on_revoke). True if the loss counts as voluntary and is penalised:
+# the character is still the head and still at duchy tier or above, so the type was changed by choice
+# or lost through adopting despot succession or ceremonial authority.
+# Losing the tier or the republican government (which makes gdp_is_assembly_head_trigger false) is waived.
+ftr_oligarchic_voluntary_exit_trigger = {
+	gdp_is_assembly_head_trigger = yes
+	highest_held_title_tier >= tier_duchy
+}
+
+# Scope: a house. True if the house is registered in the golden book.
+ftr_oligarchic_is_golden_book_house_trigger = {
+	has_variable = ftr_golden_book
+}
+
+# Scope: a character. Membership of the golden book assembly: the head, or an adult republican who holds
+# a noble family title and whose house is registered in the golden book.
+# Template: the assembly limit of republic_assembly_composition_patrician in common/laws/04_republic_laws.txt:1171-1180,
+# with the golden book house test added.
+ftr_oligarchic_golden_book_member_trigger = {
+	OR = {
+		gdp_is_assembly_head_trigger = yes
+		AND = {
+			government_has_flag = government_is_republic
+			any_held_title = { is_noble_family_title = yes }
+			is_adult = yes
+			house ?= { ftr_oligarchic_is_golden_book_house_trigger = yes }
+		}
+	}
+}

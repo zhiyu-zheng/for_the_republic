@@ -1,0 +1,56 @@
+##########################################
+# For The Republic: Confederal Republic  #
+##########################################
+
+# Simple scripted trigger template: landed_republican_trigger in common/scripted_triggers/gdp_republic_triggers.txt:184-187.
+
+# Scope: a character. The head of the assembly holding the Confederal Republic law.
+# Only the head gets the scripted modifiers, because republican vassals hold the same type law as their liege
+# (vanilla vassal branch of can_keep, common/laws/04_republic_laws.txt:110-122).
+ftr_confederal_is_head_trigger = {
+	gdp_is_assembly_head_trigger = yes
+	has_realm_law = ftr_republic_type_confederal
+}
+
+# Scope: a character. True if the refresh has anything to do for this character:
+# either it carries the confederal modifiers (and may have to lose them) or it is a confederal head (and must get them).
+# Lets the on_action children skip everyone else cheaply.
+ftr_confederal_needs_refresh_trigger = {
+	OR = {
+		has_character_flag = ftr_confederal_modifiers_applied
+		ftr_confederal_is_head_trigger = yes
+	}
+}
+
+# Scope: a direct vassal of the head. A vassal that adds one title men-at-arms regiment to the head.
+# Design: one regiment per landed republican vassal (doc/DESIGN.md, 邦联 row).
+# Reuses the vanilla landed_republican_trigger (common/scripted_triggers/gdp_republic_triggers.txt:184-187),
+# so tightening the filter later (for example to county tier) is a one-line change here.
+ftr_confederal_counted_vassal_trigger = {
+	landed_republican_trigger = yes
+}
+
+# Scope: a direct vassal of the head. A vassal whose capital county is prosperous enough to give the head prestige.
+# County tier or above, so the capital county counted is the vassal's own county and a baron in someone else's county
+# does not count that county a second time.
+# Prosperity template: capital_county = { prosperity_level > medium_prosperity_level }
+# in common/decisions/dlc_decisions/pam/pam_decisions.txt:692, written with >= as in
+# common/activities/activity_types/tournament.txt:802.
+ftr_confederal_prosperous_vassal_capital_trigger = {
+	ftr_confederal_counted_vassal_trigger = yes
+	highest_held_title_tier >= tier_county
+	capital_county ?= {
+		prosperity_level >= medium_prosperity_level
+	}
+}
+
+# Scope: a direct vassal of the head, during the revocation penalty (scope:previous_holder set by on_title_gain).
+# A republican vassal who saw the revocation and resents it. The vassal who lost the title is left out,
+# because the revocation itself already wrongs them.
+# One definition for the opinion loop (ftr_confederal_revocation_penalty_apply_effect) and the log count
+# (ftr_confederal_revocation_witness_count_value), so the logged number always matches the vassals hit.
+# Republic test template: government_has_flag = government_is_republic in common/scripted_triggers/gdp_republic_triggers.txt:184-187.
+ftr_confederal_revocation_witness_trigger = {
+	this != scope:previous_holder
+	government_has_flag = government_is_republic
+}

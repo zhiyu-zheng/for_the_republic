@@ -1,0 +1,20 @@
+###########################################
+# For The Republic: Oligarchic Republic   #
+# opinion modifiers                       #
+###########################################
+
+# Durations are not set here but in add_opinion (years = ...), so one definition serves any length
+# and the length stays a script value in ftr_oligarchic_values.txt.
+# Template: gg_switch_sides_denied_opinion in common/opinion_modifiers/00_gdp_guelph_ghibelline_opinions.txt:37-40
+# (fixed opinion, no decay), with the duration given by add_opinion as in common/scripted_effects/00_decisions_effects.txt:1832-1836.
+
+# Every assembly member's opinion of the head of an oligarchic republic. The families rule, the head is first among equals.
+# Re-applied every quarter while the oligarchy lasts, so it is never stacked: re-adding replaces it.
+ftr_oligarchic_assembly_opinion = {
+	opinion = -10
+}
+
+# Golden book noble family holders' opinion of a head who voluntarily abandoned the oligarchy.
+ftr_oligarchic_exit_opinion = {
+	opinion = -30
+}

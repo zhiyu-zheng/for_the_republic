@@ -1,0 +1,16 @@
+﻿l_english:
+ # Law (common/laws/ftr_republic_type_peasant.txt)
+ ftr_republic_type_peasant:0 "Peasant Republic"
+ ftr_republic_type_peasant_effects:0 "$EFFECT_LIST_BULLET$#indent_newline:3 Self-Rule Dividend: once a year, every [county|E] of your [realm|E] with at least [EmptyScope.ScriptValue('ftr_peasant_dividend_content_threshold_value')|0] [popular_opinion|E] gains for one year: [prosperity|E] growth #P +[EmptyScope.ScriptValue('ftr_peasant_dividend_prosperity_growth_value')|%0]#!, [settlement_size|E] #P +[EmptyScope.ScriptValue('ftr_peasant_dividend_settlement_size_value')|0]#!, growth towards [control_baseline|E] #P +[EmptyScope.ScriptValue('ftr_peasant_dividend_control_growth_value')|%0]#!, [levies|E] #P +[EmptyScope.ScriptValue('ftr_peasant_dividend_levy_size_value')|%0]#! and [levy|E] reinforcement rate #P +[EmptyScope.ScriptValue('ftr_peasant_dividend_levy_reinforcement_value')|%0]#!. A [county|E] already at maximum [prosperity|E] gains [agricultural_tax|E] #P +[EmptyScope.ScriptValue('ftr_peasant_dividend_agricultural_tax_value')|%0]#! instead of [prosperity|E] growth and keeps the other bonuses#!\n$EFFECT_LIST_BULLET$#indent_newline:3 Once a year, every [county|E] of your [realm|E] with negative [popular_opinion|E] loses [prosperity|E] for a year: #N [EmptyScope.ScriptValue('ftr_peasant_dividend_prosperity_decline_value')|2]#! per month#!\n$EFFECT_LIST_BULLET$#indent_newline:3 In a defensive [war|E] against a foreign [realm|E], computer-controlled direct [vassals|E] of county tier or higher with positive [opinion|E] of you join on your side. Vassals played by others receive a letter and choose#!\n$EFFECT_LIST_BULLET$#indent_newline:3 Adopting it switches your [assembly|E] to the [GetLaw( 'republic_assembly_composition_parliament' ).GetName|V]#!\n\n#weak A republic of free farmers and herders, where order rests on the consent of the parishes and every freeholder answers the call to defend the land.#!"
+
+ # Self-rule dividend county modifiers (common/modifiers/ftr_peasant_modifiers.txt)
+ ftr_peasant_dividend_growth_modifier:0 "Self-Rule Dividend"
+ ftr_peasant_dividend_growth_modifier_desc:0 "The people of this county gladly govern themselves. Their fields prosper and their men muster readily."
+ ftr_peasant_dividend_tax_modifier:0 "Self-Rule Surplus"
+ ftr_peasant_dividend_tax_modifier_desc:0 "This county has reached the height of prosperity, and its contented freeholders pay their dues in full."
+ ftr_peasant_dividend_decline_modifier:0 "Discontented Freeholders"
+ ftr_peasant_dividend_decline_modifier_desc:0 "The people of this county resent their rulers, and the land suffers for it."
+
+ # Game log lines written by debug_log (ARCHITECTURE 3.0, common/scripted_effects/ftr_peasant_effects.txt)
+ ftr_debug_log_peasant_dividend:0 "(FTR) Peasant dividend: [ftr_log_head.GetName], prosperity growth [ftr_log_growth_count|0] counties, farming tax [ftr_log_tax_count|0], prosperity decline [ftr_log_decline_count|0], nothing [ftr_log_no_dividend_count|0]"
+ ftr_debug_log_peasant_removal:0 "(FTR) Peasant dividend withdrawn: [ftr_log_head.GetName], [ftr_log_recorded_count|0] counties on record"

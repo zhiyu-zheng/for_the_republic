@@ -1,0 +1,102 @@
+##################################################
+# For The Republic: war call interactions        #
+##################################################
+
+# Lets a player head call one direct vassal into every defensive war where the head is primary defender.
+# Same rules as the automatic call at war start (ftr_war_on_actions.txt), for wars that were already running
+# or vassals that became eligible later. AI heads do not need it: they get the automatic call.
+# AI vassals join at once, player vassals receive the letter ftr_war.0001.
+# Template: give_vassal_directive_interaction in common/character_interactions/00_vassal_interactions.txt:3620-3660
+# (vassal category, auto_accept, landed county-tier vassal filter). Icon as call_ally_interaction (00_alliance.txt:9).
+# The vanilla call interactions choose a war through a code interface (special_interaction), which a mod cannot add,
+# so this one loops over the head's wars instead.
+ftr_call_vassals_to_defense_interaction = {
+	category = interaction_category_vassal
+	icon = alliance
+	interface_priority = 60
+	desc = ftr_call_vassals_to_defense_interaction_desc
+
+	auto_accept = yes
+
+	is_shown = {
+		scope:actor = {
+			is_ai = no
+			gdp_is_assembly_head_trigger = yes
+			ftr_has_defense_call_trigger = yes
+		}
+		scope:recipient = {
+			is_vassal_of = scope:actor
+			is_landed = yes
+			highest_held_title_tier >= tier_county
+		}
+	}
+
+	# save_temporary_scope_as inside any_character_war, as in common/character_interactions/00_alliance.txt:87-90.
+	is_valid_showing_failures_only = {
+		custom_tooltip = {
+			text = ftr_call_vassals_to_defense_no_war_tt
+			scope:actor = {
+				any_character_war = {
+					save_temporary_scope_as = ftr_defense_war_check
+					ftr_defense_call_war_applies_trigger = {
+						HEAD = scope:actor
+						WAR = scope:ftr_defense_war_check
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			text = ftr_call_vassals_to_defense_not_eligible_tt
+			scope:actor = {
+				any_character_war = {
+					save_temporary_scope_as = ftr_defense_war_check
+					ftr_defense_call_war_applies_trigger = {
+						HEAD = scope:actor
+						WAR = scope:ftr_defense_war_check
+					}
+					scope:recipient = {
+						ftr_defense_call_vassal_eligible_trigger = {
+							HEAD = scope:actor
+							WAR = scope:ftr_defense_war_check
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# Loop with save_scope_as per war, as in common/scripted_effects/00_war_effects.txt:2288-2294.
+	on_accept = {
+		scope:actor = {
+			every_character_war = {
+				limit = { primary_defender = scope:actor }
+				save_scope_as = ftr_defense_war
+				if = {
+					limit = {
+						ftr_defense_call_war_applies_trigger = {
+							HEAD = scope:actor
+							WAR = scope:ftr_defense_war
+						}
+						scope:recipient = {
+							ftr_defense_call_vassal_eligible_trigger = {
+								HEAD = scope:actor
+								WAR = scope:ftr_defense_war
+							}
+						}
+					}
+					scope:recipient = {
+						ftr_call_vassal_to_defense_effect = {
+							HEAD = scope:actor
+							WAR = scope:ftr_defense_war
+						}
+					}
+				}
+			}
+		}
+	}
+
+	# auto_accept with ai_accept base 100, as in join_war_interaction (common/character_interactions/00_alliance.txt:2958-2962).
+	ai_accept = {
+		base = 100 # The call is an obligation of the type law, not a request
+	}
+}

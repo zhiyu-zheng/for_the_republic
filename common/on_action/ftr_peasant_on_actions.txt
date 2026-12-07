@@ -1,0 +1,61 @@
+#########################################
+# For The Republic: Peasant Republic    #
+#########################################
+
+# Child on_actions appended to vanilla on_actions through on_actions = { ... } lists only, never an effect block,
+# because a second effect block on a vanilla on_action conflicts with the vanilla one.
+# Template: the modding example in common/on_action/_on_actions.info:106-118, used by vanilla in
+# common/on_action/dlc/gdp/gdp_merchant_on_actions.txt:15-19 and :27-32.
+# The defense call is not here: the law flag ftr_defense_call_by_opinion makes the shared ftr_on_war_started_defense handle it.
+
+### Self-rule dividend, once a year per head
+# Root is the character (common/on_action/yearly_on_actions.txt:971-973).
+yearly_playable_pulse = {
+	on_actions = { ftr_peasant_yearly_dividend_pulse }
+}
+
+# Trigger and effect child template: gdp_merchant_ai_prestige_purchase_pulse in common/on_action/dlc/gdp/gdp_merchant_on_actions.txt:35-50.
+ftr_peasant_yearly_dividend_pulse = {
+	trigger = {
+		ftr_peasant_is_dividend_head_trigger = yes
+	}
+	effect = {
+		ftr_peasant_grant_dividend_effect = yes
+	}
+}
+
+### Refresh (doc/ARCHITECTURE.md section 3.1)
+# Root is the new holder in on_title_gain (common/on_action/title_on_actions.txt:379-383), the old holder in on_title_lost
+# (title_on_actions.txt:3887-3891), the character in on_government_change (common/on_action/government_on_actions.txt:3-5)
+# and in quarterly_playable_pulse (common/on_action/yearly_on_actions.txt:3195-3198).
+# Template for one child appended to several vanilla on_actions: gdp_merchant_legacy_3_company_direction_on_action in
+# common/on_action/dlc/gdp/gdp_merchant_on_actions.txt:3-25.
+on_title_gain = {
+	on_actions = { ftr_peasant_refresh_on_action }
+}
+
+on_title_lost = {
+	on_actions = { ftr_peasant_refresh_on_action }
+}
+
+on_government_change = {
+	on_actions = { ftr_peasant_refresh_on_action }
+}
+
+quarterly_playable_pulse = {
+	on_actions = { ftr_peasant_refresh_on_action }
+}
+
+# The trigger keeps the many title transfers and quarterly pulses cheap: only a character that granted a dividend
+# or holds the peasant type law goes on to the refresh.
+ftr_peasant_refresh_on_action = {
+	trigger = {
+		OR = {
+			has_character_flag = ftr_peasant_modifiers_applied
+			has_realm_law = ftr_republic_type_peasant
+		}
+	}
+	effect = {
+		ftr_peasant_refresh_effect = yes
+	}
+}

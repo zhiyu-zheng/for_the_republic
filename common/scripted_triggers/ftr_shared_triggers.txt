@@ -1,0 +1,155 @@
+#######################################
+# For The Republic: shared triggers   #
+#######################################
+
+# Shared modules never name a specific ftr type. They ask what the realm law can do through law flags,
+# so a new type only adds flags to its own law file and never edits this file.
+# Flag template: has_realm_law_flag = republic_war_approval_required in common/decisions/dlc_decisions/gdp/gdp_republic_decisions.txt:4499.
+# Simple scripted trigger template: landed_republican_trigger in common/scripted_triggers/gdp_republic_triggers.txt:184-187.
+
+### Capability flag triggers
+# Scope: a character (normally the head of the assembly, who holds the realm law).
+
+# Every ftr republic type law carries this flag.
+ftr_has_republic_type_trigger = {
+	has_realm_law_flag = ftr_republic_type
+}
+
+# Defensive wars pull in republican direct vassals regardless of opinion.
+ftr_has_defense_call_forced_trigger = {
+	has_realm_law_flag = ftr_defense_call_forced
+}
+
+# Defensive wars pull in direct vassals of any government whose opinion of the head is above 0.
+ftr_has_defense_call_by_opinion_trigger = {
+	has_realm_law_flag = ftr_defense_call_by_opinion
+}
+
+# True if the realm law grants either defense call, so callers do not need to know which one.
+ftr_has_defense_call_trigger = {
+	OR = {
+		ftr_has_defense_call_forced_trigger = yes
+		ftr_has_defense_call_by_opinion_trigger = yes
+	}
+}
+
+# Adopting the type switches the assembly to the vanilla Parliament.
+ftr_adopts_parliament_trigger = {
+	has_realm_law_flag = ftr_adopts_parliament
+}
+
+### Defense call triggers
+# Both take HEAD (the head of the assembly) and WAR (a saved war scope), for example
+#	ftr_defense_call_war_applies_trigger = { HEAD = scope:defender WAR = scope:war }
+# Parameter template: joiner_not_already_in_another_war_with_any_target_war_participants_trigger = { WARRIOR JOINER }
+# in common/scripted_triggers/00_war_and_peace_triggers.txt:59-83.
+# The vanilla can_join_war_liege_vassal_check_trigger (00_war_and_peace_triggers.txt:973) is not reused because it reads
+# scope:target as the war, and on_war_started has no scope:target.
+
+# Scope: any. True if WAR is a war the head may call vassals into.
+ftr_defense_call_war_applies_trigger = {
+	$HEAD$ = {
+		gdp_is_assembly_head_trigger = yes
+		ftr_has_defense_call_trigger = yes
+	}
+	$WAR$ = {
+		# Only wars the head fights as primary defender, so wars joined later as an ally do not trigger the call.
+		# Template: scope:target = { primary_defender = scope:actor } in common/character_interactions/00_alliance.txt:122-124.
+		primary_defender = $HEAD$
+		# Exclude internal wars in two ways, because is_civil_war may miss some faction wars
+		# (vanilla comment at common/scripted_triggers/00_war_and_peace_triggers.txt:894).
+		# Templates: is_civil_war = no in common/character_interactions/03_fp2_interactions.txt:4555,
+		# using_civil_war_cb_trigger = no in common/on_action/war_on_actions.txt:321-323.
+		is_civil_war = no
+		using_civil_war_cb_trigger = no
+		# The attacker must come from another realm, same test as common/on_action/war_on_actions.txt:316-317
+		# written from the war scope like primary_attacker.top_overlord in common/character_interactions/00_alliance.txt:3026.
+		primary_attacker.top_liege != $HEAD$.top_liege
+	}
+}
+
+# Scope: a direct vassal of HEAD. True if this vassal should be called into WAR now.
+# Covers both AI and player vassals. The effect decides between pulling in (AI) and sending a letter (player).
+ftr_defense_call_vassal_eligible_trigger = {
+	# Same vassal filter as give_vassal_directive_interaction in common/character_interactions/00_vassal_interactions.txt:3645-3649.
+	is_vassal_of = $HEAD$
+	is_landed = yes
+	highest_held_title_tier >= tier_county
+	# Not already fighting on either side. Template: is_participant_in_war = scope:war in events/dlc/bp2/bp2_yearly_events_6.txt:6724.
+	NOT = { is_participant_in_war = $WAR$ }
+	# Not called before, so the call is made once and does not stack with other mods that call vassals.
+	# Template: NOT = { was_called = scope:recipient } in common/character_interactions/00_alliance.txt:523.
+	$WAR$ = {
+		NOT = { was_called = prev }
+	}
+	# Template: NOT = { is_at_war_with = EMPLOYER } in common/scripted_triggers/00_court_position_triggers.txt:706.
+	NOT = { is_at_war_with = $HEAD$ }
+	# Joining must not put the vassal on both sides of the same enemies (see the trigger below).
+	ftr_defense_call_no_war_conflict_trigger = { WAR = $WAR$ }
+	# Which vassals answer depends only on the capability flags of the head's law.
+	OR = {
+		AND = {
+			$HEAD$ = { ftr_has_defense_call_forced_trigger = yes }
+			government_has_flag = government_is_republic
+		}
+		AND = {
+			$HEAD$ = { ftr_has_defense_call_by_opinion_trigger = yes }
+			# Template: opinion = { target = scope:defender value > 0 } in common/on_action/war_on_actions.txt:810-813.
+			opinion = {
+				target = $HEAD$
+				value > 0
+			}
+		}
+	}
+}
+
+# Scope: a character about to join WAR as a defender. True if joining does not put them on both sides of the same enemies.
+# Usage: ftr_defense_call_no_war_conflict_trigger = { WAR = scope:ftr_defense_war }
+# Used by the vassal filter above and again by the join option of the player letter ftr_war.0001,
+# because the war can change while the letter is open.
+# Same five checks as joiner_not_already_in_another_war_with_any_target_war_participants_trigger in
+# common/scripted_triggers/00_war_and_peace_triggers.txt:59-164. That trigger reads scope:target as the war,
+# which on_war_started does not set, so the checks are rewritten against the WAR parameter. The defense call always joins
+# on the primary defender's side, so the primary enemy is always the primary attacker.
+ftr_defense_call_no_war_conflict_trigger = {
+	# Template: save_temporary_scope_as at the top of a trigger in common/scripted_triggers/00_court_position_triggers.txt:219,
+	# and the primary enemy saved from the war as in 00_war_and_peace_triggers.txt:71.
+	save_temporary_scope_as = ftr_joiner
+	$WAR$ = { primary_attacker = { save_temporary_scope_as = ftr_primary_enemy } }
+	# Not already at war with the primary attacker. Template: 00_war_and_peace_triggers.txt:80-82.
+	NOT = {
+		any_war_enemy = { this = scope:ftr_primary_enemy }
+	}
+	# Not already at war with anyone on either side of WAR. The attacker side is the check at
+	# 00_war_and_peace_triggers.txt:88-102, the defender side (the head's allies) is the check at :108-121.
+	NOT = {
+		any_war_enemy = {
+			OR = {
+				is_attacker_in_war = $WAR$
+				is_defender_in_war = $WAR$
+			}
+		}
+	}
+	# Not on the same side as the primary attacker in another war. Template: 00_war_and_peace_triggers.txt:128-141.
+	NOT = {
+		any_character_war = {
+			OR = {
+				AND = {
+					is_defender = scope:ftr_joiner
+					any_war_defender = { this = scope:ftr_primary_enemy }
+				}
+				AND = {
+					is_attacker = scope:ftr_joiner
+					any_war_attacker = { this = scope:ftr_primary_enemy }
+				}
+			}
+		}
+	}
+	# Not on the same side as another attacker of WAR in another war. Template: 00_war_and_peace_triggers.txt:147-161.
+	NOT = {
+		any_war_ally = {
+			this != scope:ftr_primary_enemy
+			is_attacker_in_war = $WAR$
+		}
+	}
+}

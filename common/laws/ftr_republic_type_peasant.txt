@@ -1,0 +1,99 @@
+#########################################
+# For The Republic: Peasant Republic    #
+#########################################
+
+# A stronger Communal Republic for duchy tier and above: growth and farming over trade.
+# Whole law template: republic_type_civic in common/laws/04_republic_laws.txt:89-204 (duchy tier requirement in can_keep),
+# with the field order of republic_type_communal at 04_republic_laws.txt:15-87.
+# Index 9 is registered in doc/ARCHITECTURE.md section 3.0.
+ftr_republic_type_peasant = {
+	law_group_type = republic_type
+	index = 9
+
+	# Same keys as every vanilla type. Template: 04_republic_laws.txt:19-21.
+	pass_phrase =  republic_type_pass_phrase
+	confirmation_title = republic_type_pass_phrase
+	confirmation_button_text = republic_type_confirmation_button_text
+
+	# Numbers live in common/script_values/ftr_peasant_values.txt.
+	# Script value in a law modifier template: prosperity_growth_factor = small_prosperity_growth_gain at 04_republic_laws.txt:24.
+	# Modifier key templates: villages_district_district_build_speed in common/culture/innovations/00_early_medieval_innovations.txt:347,
+	# villages_district_district_build_gold_cost in common/buildings/01_duchy_office_buildings.txt:1482,
+	# popular_opinion_add as a ruler modifier in councillor_court_chaplain_modifier, common/council_positions/00_council_positions.txt:826-831,
+	# trade_competitiveness_mult as a ruler modifier in above_trade_post_limit_modifier, common/modifiers/00_basic_modifiers.txt:753-757,
+	# agricultural_tax_mult as a character modifier in common/buildings/regular_district_buildings/00_bureaucratic_district_buildings.txt:851-852.
+	modifier = {
+		prosperity_growth_factor = ftr_peasant_law_prosperity_growth_value
+		agricultural_tax_mult = ftr_peasant_law_agricultural_tax_value
+		villages_district_district_build_speed = ftr_peasant_law_villages_build_speed_value
+		villages_district_district_build_gold_cost = ftr_peasant_law_villages_build_gold_cost_value
+		popular_opinion_add = ftr_peasant_law_popular_opinion_value
+		trade_competitiveness_mult = ftr_peasant_law_trade_competitiveness_value
+	}
+
+	# Vanilla type flags. Template: 04_republic_laws.txt:32-33.
+	flag = uses_republic_type
+	flag = can_change_succession_laws
+	# Capability flags read by the shared modules (doc/ARCHITECTURE.md section 3.0):
+	# ftr_defense_call_by_opinion makes ftr_on_war_started_defense (common/on_action/ftr_war_on_actions.txt) call direct vassals
+	# with positive opinion of the head, ftr_adopts_parliament makes ftr_adopt_parliament_effect switch to the vanilla Parliament.
+	flag = ftr_republic_type
+	flag = ftr_defense_call_by_opinion
+	flag = ftr_adopts_parliament
+
+	# Vassal branch follows the liege like every vanilla type, head branch needs duchy tier.
+	# Template: republic_type_civic can_keep in 04_republic_laws.txt:112-122.
+	can_keep = {
+		trigger_if = {
+			limit = {
+				gdp_is_assembly_head_trigger = no
+			}
+			liege ?= {
+				has_realm_law = ftr_republic_type_peasant
+			}
+		}
+		trigger_else = {
+			highest_held_title_tier >= tier_duchy
+		}
+	}
+
+	# No historical Peasant Republic start exists in vanilla, so a head never starts with it.
+	# A republican vassal starts with it only when its liege has it, because should_start_with always includes can_keep (_laws.info:56-61).
+	should_start_with = {
+		gdp_is_assembly_head_trigger = no
+	}
+
+	# Shared pass cost of every ftr type (common/script_values/ftr_shared_values.txt).
+	# Script value as a law cost template: 04_republic_laws.txt:1155-1157.
+	pass_cost = {
+		prestige = ftr_republic_type_prestige_cost_value
+		treasury = ftr_republic_type_treasury_cost_value
+	}
+
+	# Template: 04_republic_laws.txt:77-80.
+	on_pass = {
+		# Remove modifiers.
+		remove_law_related_modifiers_effect = yes
+	}
+
+	# Runs after the law is in place (_laws.info:181-189), so the switch and the refresh see the new type.
+	# Assembly switch template: update_assembly in on_after_pass at 04_republic_laws.txt:1380-1382, done by the shared effect.
+	on_after_pass = {
+		ftr_adopt_parliament_effect = yes
+		ftr_peasant_refresh_effect = yes
+	}
+
+	# Removal only (_laws.info:191-197). The law may still be counted as held while on_revoke runs,
+	# so the removal effect is called directly instead of the refresh.
+	on_revoke = {
+		ftr_peasant_remove_dividend_effect = yes
+	}
+
+	# Template: 04_republic_laws.txt:82.
+	requires_approve = { always = no }
+
+	# Template: 04_republic_laws.txt:84-86.
+	ai_will_do = {
+		value = ftr_peasant_ai_will_do_value
+	}
+}

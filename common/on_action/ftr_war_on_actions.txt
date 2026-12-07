@@ -1,0 +1,31 @@
+###########################################
+# For The Republic: war on_actions        #
+###########################################
+
+# Append a child on_action to the vanilla on_war_started instead of adding an effect block,
+# because a second effect block on a vanilla on_action conflicts with the vanilla one.
+# Template: the modding example in common/on_action/_on_actions.info:106-118.
+on_war_started = {
+	on_actions = { ftr_on_war_started_defense }
+}
+
+# Scopes are the same as in the vanilla on_war_started (common/on_action/war_on_actions.txt:309-312):
+# scope:attacker, scope:defender (both primary) and scope:war.
+# Any ftr type whose law carries ftr_defense_call_forced or ftr_defense_call_by_opinion gets this behaviour.
+# Effect block template: on_war_started effect in common/on_action/war_on_actions.txt:312-327.
+ftr_on_war_started_defense = {
+	effect = {
+		if = {
+			limit = {
+				ftr_defense_call_war_applies_trigger = {
+					HEAD = scope:defender
+					WAR = scope:war
+				}
+			}
+			ftr_call_vassals_to_defense_effect = {
+				HEAD = scope:defender
+				WAR = scope:war
+			}
+		}
+	}
+}

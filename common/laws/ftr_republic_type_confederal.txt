@@ -1,0 +1,101 @@
+##########################################
+# For The Republic: Confederal Republic  #
+##########################################
+
+# Republic type law. Prototype: the Old Swiss Confederacy, many soldiers and little money.
+# Design: doc/DESIGN.md section "### 邦联共和国". Implementation: doc/ARCHITECTURE.md section 4.2.
+# Whole law template: republic_type_civic in common/laws/04_republic_laws.txt:89-204
+# (the vanilla type with a duchy tier requirement in can_keep).
+
+ftr_republic_type_confederal = {
+	# Same group as the vanilla types, so it shows in the republic administration window.
+	# Index 8 from the registry in ARCHITECTURE.md section 3.0 (vanilla uses 1 to 6).
+	law_group_type = republic_type
+	index = 8
+
+	# Template: common/laws/04_republic_laws.txt:93-95
+	pass_phrase =  republic_type_pass_phrase
+	confirmation_title = republic_type_pass_phrase
+	confirmation_button_text = republic_type_confirmation_button_text
+
+	# Law modifiers apply to the holder only, the head, which is what the republic_government_* vassal modifiers expect.
+	# Numbers are script values in common/script_values/ftr_confederal_values.txt.
+	# Template: common/laws/04_republic_laws.txt:532-540 (vassal_limit_max and tax contribution in a type law),
+	# script value inside a law modifier as in common/laws/04_republic_laws.txt:24.
+	modifier = {
+		vassal_limit_max = ftr_confederal_vassal_limit_max_value
+		republic_government_vassal_opinion = ftr_confederal_republican_vassal_opinion_value
+		republic_government_levy_contribution_add = ftr_confederal_republican_levy_contribution_value
+		republic_government_tax_contribution_mult = ftr_confederal_republican_tax_contribution_value
+	}
+
+	# Vanilla type flags, template: common/laws/04_republic_laws.txt:107-108.
+	flag = uses_republic_type
+	flag = can_change_succession_laws
+	# Capability flags read by the shared modules (ARCHITECTURE.md section 3.0).
+	# ftr_defense_call_forced: defensive wars pull in AI republican vassals (ftr_war_on_actions.txt).
+	# ftr_adopts_parliament: ftr_adopt_parliament_effect switches the assembly to the vanilla Parliament.
+	# Extra flag template: flag = can_change_purpose_for_free in common/laws/04_republic_laws.txt:412.
+	flag = ftr_republic_type
+	flag = ftr_defense_call_forced
+	flag = ftr_adopts_parliament
+
+	# Vassal branch follows the liege like every vanilla type, head branch requires duchy tier.
+	# Template: common/laws/04_republic_laws.txt:110-122 (republic_type_civic).
+	# The Parliament is deliberately not required here, so a later assembly vote does not silently drop the type.
+	can_keep = {
+		trigger_if = {
+			limit = {
+				gdp_is_assembly_head_trigger = no
+			}
+			liege ?= {
+				has_realm_law = ftr_republic_type_confederal
+			}
+		}
+		trigger_else = {
+			highest_held_title_tier >= tier_duchy
+		}
+	}
+
+	# A head never starts with this type, vassals only follow a confederal liege (ARCHITECTURE.md section 3.0).
+	# Template: should_start_with block in common/laws/04_republic_laws.txt:124-137.
+	should_start_with = {
+		gdp_is_assembly_head_trigger = no
+	}
+
+	# Shared cost, same as a vanilla type. Template: script value cost in common/laws/04_republic_laws.txt:1154-1156,
+	# defined in common/script_values/ftr_shared_values.txt.
+	pass_cost = {
+		prestige = ftr_republic_type_prestige_cost_value
+		treasury = ftr_republic_type_treasury_cost_value
+	}
+
+	# Template: common/laws/04_republic_laws.txt:194-197
+	on_pass = {
+		# Remove modifiers.
+		remove_law_related_modifiers_effect = yes
+	}
+
+	# Runs on the ruler after the law is in place (common/laws/_laws.info:181-189).
+	# Template for an on_after_pass in a republic law: common/laws/04_republic_laws.txt:1380-1382.
+	on_after_pass = {
+		# Switches the head to the Parliament if not there yet (flag ftr_adopts_parliament), shared effect.
+		ftr_adopt_parliament_effect = yes
+		# Puts the confederal scripted modifiers on the head right away instead of waiting for the quarterly pulse.
+		ftr_confederal_refresh_effect = yes
+	}
+
+	# Runs on the ruler when the law is removed (common/laws/_laws.info:191-197). No vanilla law uses it.
+	# Only the removal part, because the law may still be held while this runs.
+	on_revoke = {
+		ftr_confederal_remove_modifiers_effect = yes
+	}
+
+	# Template: common/laws/04_republic_laws.txt:199
+	requires_approve = { always = no }
+
+	# Template: common/laws/04_republic_laws.txt:201-203
+	ai_will_do = {
+		value = ftr_confederal_ai_will_do_value
+	}
+}

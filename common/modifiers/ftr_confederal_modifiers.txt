@@ -1,0 +1,54 @@
+##########################################
+# For The Republic: Confederal Republic  #
+##########################################
+
+# Character modifiers put on the head of a Confederal Republic by ftr_confederal_refresh_effect.
+# All are removed and re-added on every refresh, so a scale is always recomputed from the current realm.
+
+# Title men-at-arms cap, one per landed republican direct vassal.
+# Vanilla republics may only raise title men-at-arms on the primary title, so the cap goes to the title cap.
+# Same modifier as the Roman Republic law (common/laws/04_republic_laws.txt:643).
+# Scaled modifier template: gg_involvement_modifier in common/modifiers/00_gdp_guelph_ghibelline_modifiers.txt:103-117.
+# The scale is computed once when the modifier is added, which is why the refresh removes and re-adds it.
+ftr_confederal_title_maa_modifier = {
+	icon = martial_positive
+	men_at_arms_title_cap = ftr_confederal_title_maa_per_vassal_value
+	scale = {
+		value = ftr_confederal_landed_republican_vassal_count_value
+		desc = ftr_confederal_title_maa_scale_desc
+		display_mode = scaled
+	}
+}
+
+# Monthly prestige, per republican vassal whose capital county is at or above medium prosperity.
+# monthly_prestige is the flat monthly gain, template: monthly_prestige = 0.2 in common/modifiers/00_diarchy_modifiers.txt:170.
+# Same scaled modifier template as above.
+ftr_confederal_vassal_prestige_modifier = {
+	icon = prestige_positive
+	monthly_prestige = ftr_confederal_prestige_per_vassal_capital_value
+	scale = {
+		value = ftr_confederal_prosperous_vassal_capital_count_value
+		desc = ftr_confederal_vassal_prestige_scale_desc
+		display_mode = scaled
+	}
+}
+
+# Domain limit fixed to 1. The vanilla tier laws cap the domain limit at 3 (duchy), 4 (kingdom) and 5 (empire)
+# (common/laws/04_republic_laws.txt:807, :920, :1034), so each step takes the cap down to exactly 1.
+# The confederal type requires duchy tier, so there is no county step.
+# Template for domain_limit_max in a modifier: common/laws/04_republic_laws.txt:534.
+# Whether a negative domain_limit_max works is a test item (ARCHITECTURE.md section 6).
+ftr_confederal_domain_limit_duchy_modifier = {
+	icon = stewardship_negative
+	domain_limit_max = -2
+}
+
+ftr_confederal_domain_limit_kingdom_modifier = {
+	icon = stewardship_negative
+	domain_limit_max = -3
+}
+
+ftr_confederal_domain_limit_empire_modifier = {
+	icon = stewardship_negative
+	domain_limit_max = -4
+}

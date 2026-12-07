@@ -1,0 +1,52 @@
+namespace = ftr_war
+
+# Letter to a player vassal whose head calls them into a defensive war (ftr_call_vassal_to_defense_effect).
+# Players are never pulled in by force, they choose here.
+# Saved scopes from the caller: scope:ftr_defense_war (the war), scope:ftr_defense_head (the head who calls).
+# Letter template: hold_court.4601 in events/activities/hold_court_activity/hold_court_events_general.txt:4260-4301.
+# Join template: scope:war = { add_defender = root } in bp2_yearly.6204, events/dlc/bp2/bp2_yearly_events_6.txt:7158 and :7264-7266.
+ftr_war.0001 = {
+	type = letter_event
+	opening = { desc = ftr_war.0001.t }
+	desc = ftr_war.0001.desc
+	sender = scope:ftr_defense_head
+
+	# The war may end before the letter is shown, and the player may already have joined on their own.
+	# Templates: exists = scope:war in events/dlc/ep3/ep3_governor_yearly_3.txt:1498,
+	# is_participant_in_war = scope:war in events/dlc/bp2/bp2_yearly_events_6.txt:6724.
+	trigger = {
+		exists = scope:ftr_defense_war
+		exists = scope:ftr_defense_head
+		NOT = { is_participant_in_war = scope:ftr_defense_war }
+		NOT = { is_at_war_with = scope:ftr_defense_head }
+		# Same conflict checks as the automatic call, so the letter is dropped if joining would put root on both sides.
+		ftr_defense_call_no_war_conflict_trigger = { WAR = scope:ftr_defense_war }
+	}
+
+	option = { # Join the war
+		name = ftr_war.0001.a
+		# Checked again on click, because the letter can stay open while the war ends.
+		if = {
+			limit = {
+				exists = scope:ftr_defense_war
+				NOT = { is_participant_in_war = scope:ftr_defense_war }
+				NOT = { is_at_war_with = scope:ftr_defense_head }
+				# Allies may have joined either side since the letter was sent.
+				ftr_defense_call_no_war_conflict_trigger = { WAR = scope:ftr_defense_war }
+			}
+			scope:ftr_defense_war = {
+				add_defender = root
+			}
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	option = { # Stay out
+		name = ftr_war.0001.b
+		ai_chance = {
+			base = 0
+		}
+	}
+}

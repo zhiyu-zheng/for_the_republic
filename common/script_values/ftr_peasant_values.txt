@@ -1,0 +1,145 @@
+#######################################
+# For The Republic: Peasant Republic  #
+#######################################
+
+# Every tunable number of the Peasant Republic lives here or in common/modifiers/ftr_peasant_modifiers.txt,
+# so a balance pass touches only these two files. All numbers are drafts from DESIGN.md.
+
+### Law modifier block (common/laws/ftr_republic_type_peasant.txt)
+# Constant script values may stand in for numbers inside a modifier block.
+# Templates: prosperity_growth_factor = small_prosperity_growth_gain in common/laws/04_republic_laws.txt:24,
+# trade_competitiveness_mult = roman_law_university_competitiveness_value in common/buildings/special_buildings/00_special_buildings.txt:4041
+# (defined as a plain constant in common/script_values/regular_building_values.txt:455).
+
+# Prosperity growth +20%, one step above the "small" step the Communal Republic uses (00_basic_values.txt:1573-1574).
+ftr_peasant_law_prosperity_growth_value = 0.2
+# Farming tax +15%. The Civic Republic gives +10% to two other tax kinds instead.
+ftr_peasant_law_agricultural_tax_value = 0.15
+# Village district build time -20%. Negative means faster, as the innovation at common/culture/innovations/00_early_medieval_innovations.txt:347.
+ftr_peasant_law_villages_build_speed_value = -0.2
+# Village district build cost -15%, in the range of the duchy office buildings (common/buildings/01_duchy_office_buildings.txt:1482-1628).
+ftr_peasant_law_villages_build_gold_cost_value = -0.15
+# Popular opinion +20 in every county of the holder's domain, not only the capital.
+ftr_peasant_law_popular_opinion_value = 20
+# The only drawback: trade competitiveness -20%, a single non-stacking copy of the per-excess-trade-post penalty
+# in common/modifiers/00_basic_modifiers.txt:753-757.
+ftr_peasant_law_trade_competitiveness_value = -0.2
+
+### Self-rule dividend thresholds (county popular opinion)
+# 30 is reachable for the AI too: the law gives +20 and the court chaplain, court positions and buildings make up the rest.
+ftr_peasant_dividend_content_threshold_value = 30
+# Below this the county loses prosperity instead.
+ftr_peasant_dividend_unrest_threshold_value = 0
+
+### Self-rule dividend county modifiers (common/modifiers/ftr_peasant_modifiers.txt)
+# Kept here, not as literals in the modifier file, because both _effects loc strings print them through
+# EmptyScope.ScriptValue, so a balance change updates the law text too.
+# Prosperity growth +10% for a content county below max_prosperity_level.
+ftr_peasant_dividend_prosperity_growth_value = 0.1
+# Settlement size baseline +20 on the county capital, given to every content county (also at max prosperity).
+ftr_peasant_dividend_settlement_size_value = 20
+# Faster growth towards the control baseline, +10%.
+ftr_peasant_dividend_control_growth_value = 0.1
+# Levies +10% and levy reinforcement rate +10% (DESIGN.md, battle of Hemmingstedt).
+ftr_peasant_dividend_levy_size_value = 0.1
+ftr_peasant_dividend_levy_reinforcement_value = 0.1
+# Farming tax +10% replaces prosperity growth for a content county already at max_prosperity_level.
+ftr_peasant_dividend_agricultural_tax_value = 0.1
+# Monthly prosperity change for a county below the unrest threshold. A real decline (prosperity_decline),
+# not a slower growth: same size as county_control_level_6 in common/modifiers/00_basic_modifiers.txt:1147,
+# so about -3 prosperity over the one-year modifier.
+ftr_peasant_dividend_prosperity_decline_value = -0.25
+
+### Log counts (debug_log lines in common/scripted_effects/ftr_peasant_effects.txt, ARCHITECTURE 3.0)
+# Scope: the head. Read from the head's variable list ftr_peasant_dividend_counties after the grant loop,
+# so nothing is counted or logged inside the per-county loop.
+# Template: every_in_list = { variable = ... limit = { ... } add = 1 } in common/script_values/00_diarchy_values.txt:3955-3966,
+# without a limit in common/script_values/01_dlc_fp1_script_values.txt:242-252.
+
+# Counties on the head's grant list.
+ftr_peasant_log_recorded_county_count_value = {
+	value = 0
+	every_in_list = {
+		variable = ftr_peasant_dividend_counties
+		add = 1
+	}
+}
+
+# Content counties below max prosperity, given the growth version.
+ftr_peasant_log_growth_county_count_value = {
+	value = 0
+	every_in_list = {
+		variable = ftr_peasant_dividend_counties
+		limit = { has_county_modifier = ftr_peasant_dividend_growth_modifier }
+		add = 1
+	}
+}
+
+# Content counties at max prosperity, given the farming tax version.
+ftr_peasant_log_tax_county_count_value = {
+	value = 0
+	every_in_list = {
+		variable = ftr_peasant_dividend_counties
+		limit = { has_county_modifier = ftr_peasant_dividend_tax_modifier }
+		add = 1
+	}
+}
+
+# Unhappy counties, given the prosperity decline version.
+ftr_peasant_log_decline_county_count_value = {
+	value = 0
+	every_in_list = {
+		variable = ftr_peasant_dividend_counties
+		limit = { has_county_modifier = ftr_peasant_dividend_decline_modifier }
+		add = 1
+	}
+}
+
+# Counties of the realm between the two thresholds, which get nothing. Every granted county is on the list,
+# so the rest of sub_realm_size (counties in the sub realm, as used in ftr_shared_values.txt) got no dividend.
+ftr_peasant_log_no_dividend_county_count_value = {
+	value = sub_realm_size
+	subtract = ftr_peasant_log_recorded_county_count_value
+}
+
+### AI scoring for the type law, on the vanilla 0 to 3 scale of common/script_values/gdp_republic_ai_values.txt:6-160
+# An inland capital loses little from the trade competitiveness penalty.
+ftr_peasant_ai_inland_capital_score_value = 1
+# Cultures with rural traditions favour a farming republic, like tradition_collective_lands for the Popular Republic (gdp_republic_ai_values.txt:52-60).
+ftr_peasant_ai_rural_tradition_score_value = 1
+
+# Template: ai_will_do_republic_type_popular_value in common/script_values/gdp_republic_ai_values.txt:42-67.
+ftr_peasant_ai_will_do_value = {
+	value = 0
+
+	# Template: capital_county ?= { is_coastal_county = no } in common/laws/04_republic_laws.txt:153-158.
+	if = {
+		limit = {
+			capital_county ?= {
+				is_coastal_county = no
+			}
+		}
+		add = ftr_peasant_ai_inland_capital_score_value
+	}
+
+	# Cultural reasons. Template: gdp_republic_ai_values.txt:52-60.
+	if = {
+		limit = {
+			culture ?= {
+				OR = {
+					has_cultural_tradition = tradition_agrarian
+					has_cultural_tradition = tradition_intensive_farming
+					has_cultural_tradition = tradition_mountaineer_ruralism
+				}
+			}
+		}
+		add = ftr_peasant_ai_rural_tradition_score_value
+	}
+
+	# Keep bonus so the AI does not swap back and forth. Reuses the vanilla keep score on purpose,
+	# so the peasant type is kept exactly as firmly as a vanilla type. Template: gdp_republic_ai_values.txt:62-66.
+	if = {
+		limit = { has_realm_law = ftr_republic_type_peasant }
+		add = gdp_ai_keep_republic_type_extra_score_value
+	}
+}

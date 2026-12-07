@@ -1,0 +1,79 @@
+################################################
+# For The Republic: golden book assembly       #
+# (assembly composition of the oligarchy)      #
+################################################
+
+# Template: republic_assembly_composition_roman_senate in common/laws/04_republic_laws.txt:1501-1570
+# (type-locked potential, can_keep and can_have, can_pass, pass_cost, on_pass, on_after_pass, requires_approve, ai_approval),
+# with the member limit of republic_assembly_composition_patrician (common/laws/04_republic_laws.txt:1171-1180)
+# narrowed to golden book houses.
+ftr_republic_assembly_composition_golden_book = {
+	law_group_type = republic_assembly_composition_laws
+	# Registered in ARCHITECTURE 3.0. Vanilla compositions use 0 to 5.
+	index = 6
+
+	# Only the head of an oligarchic republic may have it. When the oligarchy ends, on_revoke of the type switches
+	# back to the patrician assembly at once, and can_keep is the backstop.
+	potential = {
+		has_realm_law = ftr_republic_type_oligarchic
+		gdp_is_assembly_head_trigger = yes
+	}
+
+	can_keep = {
+		has_realm_law = ftr_republic_type_oligarchic
+		gdp_is_assembly_head_trigger = yes
+	}
+
+	can_have = {
+		has_realm_law = ftr_republic_type_oligarchic
+		gdp_is_assembly_head_trigger = yes
+	}
+
+	can_pass = {
+		gdp_can_pass_republic_law_trigger = yes
+	}
+
+	pass_cost = {
+		prestige = total_republic_law_prestige_cost
+	}
+
+	on_pass = {
+		gdp_consume_republic_assembly_preparation_effect = yes
+	}
+
+	# Rebuild the member list. When the type switches to this law with add_realm_law_skip_effects this hook is skipped,
+	# and ftr_switch_assembly_effect calls update_assembly itself.
+	on_after_pass = {
+		update_assembly = yes
+	}
+
+	# Liege and direct vassals as in the patrician assembly (common/laws/04_republic_laws.txt:1170).
+	# Members: the head, and adult republican noble family title holders whose house is in the golden book.
+	assembly = {
+		major = {
+			sources = { vassals liege }
+			limit = {
+				ftr_oligarchic_golden_book_member_trigger = yes
+			}
+		}
+	}
+
+	requires_approve = { gdp_requires_assembly_approval_trigger = yes }
+
+	ai_approval = {
+		if = {
+			limit = { scope:proposer ?= root }
+			value = ai_law_approval_self_proposer_value
+		}
+		else = {
+			add = {
+				value = 100
+				desc = LAW_BASE_WILLINGNESS_DESC
+			}
+		}
+	}
+
+	ai_will_do = {
+		value = ftr_oligarchic_golden_book_assembly_ai_will_do_value
+	}
+}

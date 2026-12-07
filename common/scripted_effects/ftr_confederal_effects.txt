@@ -1,0 +1,190 @@
+##########################################
+# For The Republic: Confederal Republic  #
+##########################################
+
+### Modifier refresh (ARCHITECTURE.md section 3.1)
+# Two parts. The removal part runs for anyone carrying ftr_confederal_modifiers_applied, so a former head
+# (term ended, title lost, government changed, type changed) is always cleaned up. The add part runs only for
+# the head holding the confederal law, because republican vassals hold the same type law as their liege.
+
+# Scope: a character. Removes every confederal scripted modifier and the marker flag.
+# Called alone from the law's on_revoke, where the law may still be held when the effect runs.
+# Remove template: has_character_modifier guard then remove_character_modifier in
+# common/scripted_effects/00_gdp_guelph_ghibelline_scripted_effects.txt:1429-1432.
+# Flag removal template: remove_character_flag in common/scripted_effects/gdp_republic_effects.txt:252.
+ftr_confederal_remove_modifiers_effect = {
+	if = {
+		limit = { has_character_flag = ftr_confederal_modifiers_applied }
+		if = {
+			limit = { has_character_modifier = ftr_confederal_title_maa_modifier }
+			remove_character_modifier = ftr_confederal_title_maa_modifier
+		}
+		if = {
+			limit = { has_character_modifier = ftr_confederal_vassal_prestige_modifier }
+			remove_character_modifier = ftr_confederal_vassal_prestige_modifier
+		}
+		if = {
+			limit = { has_character_modifier = ftr_confederal_domain_limit_duchy_modifier }
+			remove_character_modifier = ftr_confederal_domain_limit_duchy_modifier
+		}
+		if = {
+			limit = { has_character_modifier = ftr_confederal_domain_limit_kingdom_modifier }
+			remove_character_modifier = ftr_confederal_domain_limit_kingdom_modifier
+		}
+		if = {
+			limit = { has_character_modifier = ftr_confederal_domain_limit_empire_modifier }
+			remove_character_modifier = ftr_confederal_domain_limit_empire_modifier
+		}
+		remove_character_flag = ftr_confederal_modifiers_applied
+		# One summary line per removal (ARCHITECTURE 3.0). The character is saved for the loc text.
+		# Template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+		save_scope_as = ftr_log_head
+		debug_log = ftr_debug_log_confederal_removal
+	}
+}
+
+# Scope: the head of a Confederal Republic. Adds the modifiers for the current realm and sets the marker flag.
+# Only called from ftr_confederal_refresh_effect after the removal part, so nothing is ever added twice.
+# Add template: add_character_modifier for a scaled modifier in
+# common/scripted_effects/00_gdp_guelph_ghibelline_scripted_effects.txt:1433-1436.
+# Flag add template: add_character_flag in common/scripted_effects/gdp_republic_effects.txt:10.
+ftr_confederal_add_modifiers_effect = {
+	# A scale of 0 would show an empty modifier in the character window, so skip it.
+	if = {
+		limit = { ftr_confederal_landed_republican_vassal_count_value > 0 }
+		add_character_modifier = ftr_confederal_title_maa_modifier
+	}
+	if = {
+		limit = { ftr_confederal_prosperous_vassal_capital_count_value > 0 }
+		add_character_modifier = ftr_confederal_vassal_prestige_modifier
+	}
+	# Domain limit step. Chosen by the lower of the tier law and the held tier, so the total cap never drops below 1:
+	# the tier law only changes later than the titles (it is passed by the player, or dropped by its can_keep in
+	# common/laws/04_republic_laws.txt:816-833), and a stale tier law combined with a smaller step leaves the cap above 1,
+	# never below it. A head without any vanilla tier law (for example with a mod that replaces them) gets no step.
+	# Tier law check template: has_realm_law = republic_tier_kingdom in common/domiciles/buildings/00_merchant_company_buildings.txt:307-308.
+	# Each branch also saves which step it took (the tier, 0 for none) for the log line below.
+	# Saved value template: save_scope_value_as in events/activities/ecumenical_council_activity/pam_ecumenical_council_events.txt:4227-4230,
+	# tier constants from common/script_values/00_title_tiers_values.txt:4-6.
+	if = {
+		limit = {
+			has_realm_law = republic_tier_empire
+			highest_held_title_tier >= tier_empire
+		}
+		add_character_modifier = ftr_confederal_domain_limit_empire_modifier
+		save_scope_value_as = {
+			name = ftr_log_domain_step_tier
+			value = tier_empire
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_realm_law = republic_tier_kingdom
+				has_realm_law = republic_tier_empire
+			}
+			highest_held_title_tier >= tier_kingdom
+		}
+		add_character_modifier = ftr_confederal_domain_limit_kingdom_modifier
+		save_scope_value_as = {
+			name = ftr_log_domain_step_tier
+			value = tier_kingdom
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				has_realm_law = republic_tier_duchy
+				has_realm_law = republic_tier_kingdom
+				has_realm_law = republic_tier_empire
+			}
+			highest_held_title_tier >= tier_duchy
+		}
+		add_character_modifier = ftr_confederal_domain_limit_duchy_modifier
+		save_scope_value_as = {
+			name = ftr_log_domain_step_tier
+			value = tier_duchy
+		}
+	}
+	else = {
+		save_scope_value_as = {
+			name = ftr_log_domain_step_tier
+			value = 0
+		}
+	}
+	add_character_flag = ftr_confederal_modifiers_applied
+	# One summary line per add (ARCHITECTURE 3.0). The counts are the same script values that scale the modifiers,
+	# saved once here so the loc text reads them without iterating again.
+	# Templates: save_scope_value_as read by loc as [ec_vote_for|0] in pam_ecumenical_council_events.txt:4227-4234,
+	# debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+	save_scope_as = ftr_log_head
+	save_scope_value_as = {
+		name = ftr_log_regiment_count
+		value = ftr_confederal_landed_republican_vassal_count_value
+	}
+	save_scope_value_as = {
+		name = ftr_log_prestige_vassal_count
+		value = ftr_confederal_prosperous_vassal_capital_count_value
+	}
+	debug_log = ftr_debug_log_confederal_add
+}
+
+# Scope: a character. The full refresh: removal for anyone marked, then the add part for a confederal head.
+# Called from the law's on_after_pass and from the on_action children in ftr_confederal_on_actions.txt.
+ftr_confederal_refresh_effect = {
+	ftr_confederal_remove_modifiers_effect = yes
+	if = {
+		limit = { ftr_confederal_is_head_trigger = yes }
+		ftr_confederal_add_modifiers_effect = yes
+	}
+}
+
+### Revocation penalty (ARCHITECTURE.md section 4.2)
+
+# Scope: the head who just revoked the title. scope:title and scope:previous_holder come from on_title_gain.
+# Applies the penalty. Split out so the player version can run it inside the message, which lists the outcome.
+# Tyranny template: add_tyranny = major_tyranny_gain in common/character_interactions/10_tgp_interactions.txt:9938.
+# Prestige template: add_prestige = major_prestige_loss in common/casus_belli_types/05_fp3_wars.txt:344.
+# Vassal opinion template: every_vassal with add_opinion targeting root in common/scripted_effects/00_decisions_effects.txt:1830-1836,
+# add_opinion without years because the opinion modifier carries its own duration as in
+# common/scripted_effects/gdp_republic_effects.txt:729-733.
+ftr_confederal_revocation_penalty_apply_effect = {
+	add_tyranny = ftr_confederal_revocation_tyranny_value
+	add_prestige = ftr_confederal_revocation_prestige_loss_value
+	every_vassal = {
+		limit = { ftr_confederal_revocation_witness_trigger = yes }
+		add_opinion = {
+			modifier = ftr_confederal_revocation_opinion
+			target = root
+		}
+	}
+}
+
+# Scope: the head who just revoked the title. Players get a notification listing what was taken, the AI just pays.
+# Template: is_ai split with the effect inside send_interface_message in common/on_action/dlc/gdp/gdp_merchant_on_actions.txt:409-431,
+# left and right icons as in common/on_action/title_on_actions.txt:3644-3649.
+ftr_confederal_revocation_penalty_effect = {
+	if = {
+		limit = { is_ai = no }
+		send_interface_message = {
+			type = event_generic_bad
+			title = ftr_confederal_revocation_penalty_message
+			left_icon = scope:previous_holder
+			right_icon = scope:title
+			ftr_confederal_revocation_penalty_apply_effect = yes
+		}
+	}
+	else = {
+		ftr_confederal_revocation_penalty_apply_effect = yes
+	}
+	# One summary line per revocation (ARCHITECTURE 3.0). The witness count uses the same trigger as the opinion loop above.
+	# Templates: save_scope_value_as read by loc as [ec_vote_for|0] in
+	# events/activities/ecumenical_council_activity/pam_ecumenical_council_events.txt:4227-4234,
+	# debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+	save_scope_as = ftr_log_head
+	save_scope_value_as = {
+		name = ftr_log_witness_count
+		value = ftr_confederal_revocation_witness_count_value
+	}
+	debug_log = ftr_debug_log_confederal_revocation
+}

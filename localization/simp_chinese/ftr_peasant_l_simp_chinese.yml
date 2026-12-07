@@ -1,0 +1,16 @@
+﻿l_simp_chinese:
+ # 法律（common/laws/ftr_republic_type_peasant.txt）
+ ftr_republic_type_peasant:0 "农民共和国"
+ ftr_republic_type_peasant_effects:0 "$EFFECT_LIST_BULLET$#indent_newline:3 自治红利：每年一次，你的[realm|E]中[popular_opinion|E]不低于[EmptyScope.ScriptValue('ftr_peasant_dividend_content_threshold_value')|0]的每个[county|E]获得为期一年的加成：[prosperity|E]增长#P +[EmptyScope.ScriptValue('ftr_peasant_dividend_prosperity_growth_value')|%0]#!、[settlement_size|E]#P +[EmptyScope.ScriptValue('ftr_peasant_dividend_settlement_size_value')|0]#!、向[control_baseline|E]的增长#P +[EmptyScope.ScriptValue('ftr_peasant_dividend_control_growth_value')|%0]#!、[levies|E]#P +[EmptyScope.ScriptValue('ftr_peasant_dividend_levy_size_value')|%0]#!、[levy|E]补员速率#P +[EmptyScope.ScriptValue('ftr_peasant_dividend_levy_reinforcement_value')|%0]#!。[prosperity|E]已达上限的[county|E]不再获得[prosperity|E]增长，改为[agricultural_tax|E]#P +[EmptyScope.ScriptValue('ftr_peasant_dividend_agricultural_tax_value')|%0]#!，其他加成照常获得#!\n$EFFECT_LIST_BULLET$#indent_newline:3 每年一次，你的[realm|E]中[popular_opinion|E]为负的每个[county|E]在一年内[prosperity|E]下降：每月#N [EmptyScope.ScriptValue('ftr_peasant_dividend_prosperity_decline_value')|2]#!#!\n$EFFECT_LIST_BULLET$#indent_newline:3 在对抗外部[realm|E]的防御[war|E]中，对你的[opinion|E]大于0、伯爵级以上的电脑控制直属[vassals|E]会加入你一方。由其他玩家扮演的封臣会收到信件，自行决定#!\n$EFFECT_LIST_BULLET$#indent_newline:3 采用时你的[assembly|E]换成[GetLaw( 'republic_assembly_composition_parliament' ).GetName|V]#!\n\n#weak 一个由自由农民和牧人组成的共和国，秩序来自各教区的共识，每个自耕农都会响应保卫家园的召唤。#!"
+
+ # 自治红利伯爵领修正（common/modifiers/ftr_peasant_modifiers.txt）
+ ftr_peasant_dividend_growth_modifier:0 "自治红利"
+ ftr_peasant_dividend_growth_modifier_desc:0 "此伯爵领的民众乐于自治，田野丰饶，乡民踊跃应召。"
+ ftr_peasant_dividend_tax_modifier:0 "自治盈余"
+ ftr_peasant_dividend_tax_modifier_desc:0 "此伯爵领已臻繁荣之极，心满意足的自耕农如数缴纳赋税。"
+ ftr_peasant_dividend_decline_modifier:0 "自由农不满"
+ ftr_peasant_dividend_decline_modifier_desc:0 "此伯爵领的民众怨恨统治者，土地因此日渐凋敝。"
+
+ # debug_log 写入游戏日志的行（ARCHITECTURE 3.0，common/scripted_effects/ftr_peasant_effects.txt）
+ ftr_debug_log_peasant_dividend:0 "(FTR) 农民自治红利：[ftr_log_head.GetName]，繁荣增长版[ftr_log_growth_count|0]郡，农业税版[ftr_log_tax_count|0]郡，繁荣下降版[ftr_log_decline_count|0]郡，无红利[ftr_log_no_dividend_count|0]郡"
+ ftr_debug_log_peasant_removal:0 "(FTR) 收回农民自治红利：[ftr_log_head.GetName]，记录中的郡[ftr_log_recorded_count|0]个"

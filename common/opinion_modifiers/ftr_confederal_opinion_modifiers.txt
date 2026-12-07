@@ -1,0 +1,13 @@
+##########################################
+# For The Republic: Confederal Republic  #
+##########################################
+
+# Given by every other republican direct vassal to a Confederal head who revoked a county or higher title
+# from a republican vassal. Fixed opinion for a fixed time, not stacking, so repeated revocations within
+# the 10 years refresh it rather than pile it up (tyranny and prestige still add up per revocation).
+# The -20 and 10 years are repeated in the law description (ftr_republic_type_confederal_effects), change both together.
+# Template: league_expelled_from_market_opinion in common/opinion_modifiers/gdp_republic_opinions.txt:16-19.
+ftr_confederal_revocation_opinion = {
+	opinion = -20
+	years = 10
+}

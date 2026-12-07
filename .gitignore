@@ -1,0 +1,15 @@
+# Game logs and crash dumps
+*.log
+logs/
+crashes/
+
+# Editor and temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Operating system files
+Thumbs.db
+desktop.ini
+.DS_Store

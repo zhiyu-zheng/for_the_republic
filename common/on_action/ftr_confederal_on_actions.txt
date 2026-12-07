@@ -1,0 +1,97 @@
+##########################################
+# For The Republic: Confederal Republic  #
+##########################################
+
+# Children appended to vanilla on_actions through on_actions lists only, never an effect block on a vanilla on_action,
+# because a second effect block on the same on_action conflicts with the vanilla one.
+# Template: the modding example in common/on_action/_on_actions.info:106-118,
+# and vanilla appending gdp_league_focus_on_title_gain to on_title_gain in common/on_action/title_on_actions.txt:383-386.
+
+on_title_gain = {
+	on_actions = {
+		ftr_confederal_on_title_gain
+		ftr_confederal_on_title_revoked
+	}
+}
+
+on_title_lost = {
+	on_actions = { ftr_confederal_on_title_lost }
+}
+
+on_government_change = {
+	on_actions = { ftr_confederal_on_government_change }
+}
+
+quarterly_playable_pulse = {
+	on_actions = { ftr_confederal_quarterly_pulse }
+}
+
+### Modifier refresh (ARCHITECTURE.md section 3.1)
+# Each child only runs for characters that carry the confederal modifiers or are a confederal head,
+# then ftr_confederal_refresh_effect removes and re-adds as needed.
+# Child with trigger and effect template: gdp_league_focus_on_title_gain in common/on_action/dlc/gdp/gdp_trade_league_on_actions.txt:3-26.
+
+# Root is the new holder (common/on_action/title_on_actions.txt:379-382). A new head after an election or
+# a head whose realm grew gets the modifiers recomputed.
+ftr_confederal_on_title_gain = {
+	trigger = {
+		ftr_confederal_needs_refresh_trigger = yes
+	}
+	effect = {
+		ftr_confederal_refresh_effect = yes
+	}
+}
+
+# Root is the old holder (common/on_action/title_on_actions.txt:3887-3890). A head leaving office loses the
+# modifiers here, a head granting a county to a new vassal gets the new count.
+ftr_confederal_on_title_lost = {
+	trigger = {
+		ftr_confederal_needs_refresh_trigger = yes
+	}
+	effect = {
+		ftr_confederal_refresh_effect = yes
+	}
+}
+
+# Root is the character who changed government (common/on_action/government_on_actions.txt:3-4).
+# A head who stops being a republic is no longer a head and only the removal part runs.
+ftr_confederal_on_government_change = {
+	trigger = {
+		ftr_confederal_needs_refresh_trigger = yes
+	}
+	effect = {
+		ftr_confederal_refresh_effect = yes
+	}
+}
+
+# Root is a count or higher character (common/on_action/yearly_on_actions.txt:3195-3197).
+# Fallback that keeps the vassal counts, prosperity and tier step current.
+ftr_confederal_quarterly_pulse = {
+	trigger = {
+		ftr_confederal_needs_refresh_trigger = yes
+	}
+	effect = {
+		ftr_confederal_refresh_effect = yes
+	}
+}
+
+### Revocation penalty (ARCHITECTURE.md section 4.2)
+# Revoking a county or higher title from a republican vassal is allowed, the confederal head pays afterwards.
+# Root is the head who now holds the title, scope:title the title, scope:previous_holder the vassal who lost it.
+# Transfer type and tier test template: common/on_action/title_on_actions.txt:4011-4022
+# (scope:title.tier >= tier_county with scope:transfer_type = flag:revoked).
+# Only successful revocations fire on_title_gain, so a refused revocation demand is never charged.
+ftr_confederal_on_title_revoked = {
+	trigger = {
+		scope:transfer_type = flag:revoked
+		scope:title.tier >= tier_county
+		ftr_confederal_is_head_trigger = yes
+		exists = scope:previous_holder
+		scope:previous_holder = {
+			government_has_flag = government_is_republic
+		}
+	}
+	effect = {
+		ftr_confederal_revocation_penalty_effect = yes
+	}
+}

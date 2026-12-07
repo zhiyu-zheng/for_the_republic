@@ -1,0 +1,356 @@
+###########################################
+# For The Republic: Oligarchic Republic   #
+# scripted effects                        #
+###########################################
+
+# All effects here run in the scope of a character: the head of the assembly, or a former head.
+# The head is saved as a scope at the start of each effect, because these effects iterate over other characters
+# and houses and root is only the head when the caller's root is the head.
+# Saved head scope template: save_scope_as = roman_republic_ruler in common/scripted_effects/gdp_republic_effects.txt:1133.
+
+### Golden book registry
+
+# Registers every noble family of the realm, plus the head's own house, in the golden book.
+# The vanilla iterator skips the liege's own noble family (comment at common/on_action/game_start.txt:6305),
+# so the head's house is registered separately.
+# Iteration template: every_noble_family = { holder ?= { house ?= { ... } } } in common/on_action/game_start.txt:6309-6327.
+# Shorthand variable template: set_variable = flavourise_camp_purpose_legitimists in common/on_action/game_start.txt:6290.
+# Each registered house also goes into a list, so the log line can give the number of distinct houses without logging per house.
+# Template: add_to_list inside an iteration, then list_size, in common/casus_belli_types/09_mpo_wars.txt:2619-2630.
+ftr_oligarchic_register_golden_book_effect = {
+	every_noble_family = {
+		holder ?= {
+			house ?= {
+				set_variable = ftr_golden_book
+				add_to_list = ftr_golden_book_registered_houses
+			}
+		}
+	}
+	house ?= {
+		set_variable = ftr_golden_book
+		add_to_list = ftr_golden_book_registered_houses
+	}
+	# One summary line per registration (ARCHITECTURE 3.0).
+	# Templates: save_scope_value_as with list_size read by loc as [ec_vote_for|0] in
+	# events/activities/ecumenical_council_activity/pam_ecumenical_council_events.txt:4226-4234,
+	# debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+	save_scope_as = ftr_log_head
+	save_scope_value_as = {
+		name = ftr_log_golden_book_house_count
+		value = list_size:ftr_golden_book_registered_houses
+	}
+	debug_log = ftr_debug_log_oligarchic_golden_book
+}
+
+# Scope: a house. Takes the house out of the golden book and removes its house modifier.
+# Remove templates: remove_variable on a house in common/scripted_effects/gdp_merchant_scripted_effects.txt:1188-1191,
+# guarded remove_house_modifier in common/decisions/dlc_decisions/gdp/gdp_republic_decisions.txt:3308-3311.
+ftr_oligarchic_clear_house_effect = {
+	if = {
+		limit = { ftr_oligarchic_is_golden_book_house_trigger = yes }
+		remove_variable = ftr_golden_book
+	}
+	if = {
+		limit = { has_house_modifier = ftr_golden_book_house_modifier }
+		remove_house_modifier = ftr_golden_book_house_modifier
+	}
+}
+
+# Empties the golden book of the realm: every noble family's house and the head's own house.
+# Same iteration as the registration above.
+ftr_oligarchic_clear_golden_book_effect = {
+	every_noble_family = {
+		holder ?= {
+			house ?= { ftr_oligarchic_clear_house_effect = yes }
+		}
+	}
+	house ?= { ftr_oligarchic_clear_house_effect = yes }
+}
+
+# Scope: a house. Re-applies the golden book house modifier if the house is registered.
+# Removed first and added again, so a house reached twice (two noble family titles) never stacks it and the duration restarts.
+# Template: clear the old house modifier then add it in common/decisions/dlc_decisions/gdp/gdp_republic_decisions.txt:3305-3330,
+# add_house_modifier with a script value duration in common/scripted_effects/05_dlc_fp3_scripted_effects.txt:814-819.
+ftr_oligarchic_apply_house_modifier_effect = {
+	if = {
+		limit = { ftr_oligarchic_is_golden_book_house_trigger = yes }
+		if = {
+			limit = { has_house_modifier = ftr_golden_book_house_modifier }
+			remove_house_modifier = ftr_golden_book_house_modifier
+		}
+		add_house_modifier = {
+			modifier = ftr_golden_book_house_modifier
+			years = ftr_oligarchic_refresh_years_value
+		}
+	}
+}
+
+### Refresh (ARCHITECTURE 3.1)
+
+# Two parts. The removal part runs for anyone carrying ftr_oligarchic_modifiers_applied: it clears the flag and the
+# assembly opinion that the character's vassals hold of them. The add part runs only for the head of an oligarchic
+# republic: it sets the flag, re-applies the golden book house modifier and the assembly opinion.
+# Called on pass, on title gain and loss, on government change and every quarter (ftr_oligarchic_on_actions.txt).
+# The quarterly call is also the yearly refresh asked for by the design, done more often so the one-year durations never lapse.
+# The house modifier is not part of the removal: the houses belong to the realm, and a new head of the same oligarchy keeps them.
+ftr_oligarchic_refresh_effect = {
+	ftr_oligarchic_refresh_removal_effect = yes
+	if = {
+		limit = { ftr_oligarchic_is_head_trigger = yes }
+		save_scope_as = ftr_oligarchic_head
+		# Flag template: add_character_flag = gdp_founding_republic in common/scripted_effects/gdp_republic_effects.txt:10.
+		add_character_flag = ftr_oligarchic_modifiers_applied
+
+		# Golden book house modifier, same iteration as the registration.
+		every_noble_family = {
+			holder ?= {
+				house ?= { ftr_oligarchic_apply_house_modifier_effect = yes }
+			}
+		}
+		house ?= { ftr_oligarchic_apply_house_modifier_effect = yes }
+
+		# Every assembly member except the head thinks less of the head.
+		# Template: primary_title = { every_full_assembly_member = { limit = { this != ... } } } in
+		# common/scripted_effects/gdp_republic_effects.txt:1137-1147, add_opinion with a script value duration in
+		# events/councillor_task_events/councillor_spouse_events/councillor_spouse_martial_events.txt:1543-1547.
+		primary_title = {
+			every_full_assembly_member = {
+				limit = { this != scope:ftr_oligarchic_head }
+				add_opinion = {
+					target = scope:ftr_oligarchic_head
+					modifier = ftr_oligarchic_assembly_opinion
+					years = ftr_oligarchic_refresh_years_value
+				}
+			}
+		}
+		# One summary line per add (ARCHITECTURE 3.0), not one per house or member.
+		# Template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+		save_scope_as = ftr_log_head
+		debug_log = ftr_debug_log_oligarchic_add
+	}
+}
+
+# The removal part on its own, also called from the law's on_revoke.
+# Remove templates: remove_character_flag = gdp_founding_republic in common/scripted_effects/gdp_republic_effects.txt:252,
+# guarded remove_opinion in common/scripted_effects/00_adultery_effects.txt:65-73.
+# Vassals are the assembly's source (besides the head), so clearing the opinion from direct vassals covers every member
+# while the character still holds the head title. After the head title is lost the members belong to the new holder,
+# which ftr_oligarchic_clear_lost_title_opinion_effect covers from on_title_lost.
+ftr_oligarchic_refresh_removal_effect = {
+	if = {
+		limit = { has_character_flag = ftr_oligarchic_modifiers_applied }
+		save_scope_as = ftr_oligarchic_old_head
+		remove_character_flag = ftr_oligarchic_modifiers_applied
+		every_vassal = {
+			limit = {
+				has_opinion_modifier = {
+					target = scope:ftr_oligarchic_old_head
+					modifier = ftr_oligarchic_assembly_opinion
+				}
+			}
+			remove_opinion = {
+				target = scope:ftr_oligarchic_old_head
+				modifier = ftr_oligarchic_assembly_opinion
+			}
+		}
+		# One summary line per removal (ARCHITECTURE 3.0).
+		# Template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+		save_scope_as = ftr_log_head
+		debug_log = ftr_debug_log_oligarchic_removal
+	}
+}
+
+### Adoption
+
+# Run from the law's on_after_pass. Only the head registers the golden book and switches the assembly,
+# because republican vassals hold the same type law as their liege.
+ftr_oligarchic_adopt_effect = {
+	if = {
+		limit = { ftr_oligarchic_is_head_trigger = yes }
+		# Register first, so the rebuilt assembly already sees the golden book houses.
+		ftr_oligarchic_register_golden_book_effect = yes
+		# Marks the primary title as the owner of a golden book. The cleanup on leaving cannot rely on the refresh flag,
+		# which the refresh removes as soon as the character stops being head (for example on a government change),
+		# possibly before on_revoke runs. The title marker stays until the golden book is cleared.
+		# Template: primary_title = { set_variable = founded_varangian_guard } in common/decisions/dlc_decisions/ep3_decisions.txt:1328,
+		# tested as primary_title ?= { has_variable = ... } like common/holy_orders/00_christian_holy_orders.txt:9273.
+		primary_title ?= { set_variable = ftr_oligarchic_golden_book_owner }
+		# Shared switch: skip effects, then update_assembly (common/scripted_effects/gdp_republic_effects.txt:1166, :1220).
+		ftr_switch_assembly_effect = { LAW = ftr_republic_assembly_composition_golden_book }
+		# One summary line per adoption (ARCHITECTURE 3.0). Registration and the assembly switch log their own lines.
+		# Template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+		save_scope_as = ftr_log_head
+		debug_log = ftr_debug_log_oligarchic_adopt
+	}
+	ftr_oligarchic_refresh_effect = yes
+}
+
+### Leaving
+
+# Run from the law's on_revoke. Scope: the character losing the oligarchy.
+# 1. A voluntary exit (ftr_oligarchic_voluntary_exit_trigger) costs prestige and treasury, angers the golden book
+#    holders and starts the cooldown on the primary title. Losing the tier or the republican government is waived.
+# 2. A head or former head (flag holder, or holder of a primary title carrying the golden book owner marker) clears
+#    the golden book, its house modifiers, the owner marker and the golden book assembly.
+#    Republican vassals following their liege are none of these, so they skip both parts.
+ftr_oligarchic_leave_effect = {
+	save_scope_as = ftr_oligarchic_leaving_head
+	# Each of the two parts below saves an outcome marker for the log line at the end: 1 when the part ran, 0 in its else.
+	# Template: save_scope_value_as in events/activities/ecumenical_council_activity/pam_ecumenical_council_events.txt:4227-4230.
+	if = {
+		limit = { ftr_oligarchic_voluntary_exit_trigger = yes }
+		save_scope_value_as = {
+			name = ftr_log_exit_penalty
+			value = 1
+		}
+		# Template: add_prestige = major_prestige_loss in common/scripted_effects/00_activity_effects.txt:733.
+		add_prestige = ftr_oligarchic_exit_prestige_loss_value
+		# Template: remove_treasury_or_gold = medium_treasury_or_gold_value in events/activities/hold_court_activity/hold_court_events_general.txt:822.
+		remove_treasury_or_gold = ftr_oligarchic_exit_treasury_loss_value
+		# Golden book holders resent the betrayal. Done before the registry is cleared, while the houses still carry the variable.
+		# Template: every_vassal add_opinion with years and target in common/scripted_effects/00_decisions_effects.txt:1830-1837.
+		every_noble_family = {
+			holder ?= {
+				if = {
+					limit = {
+						this != scope:ftr_oligarchic_leaving_head
+						house ?= { ftr_oligarchic_is_golden_book_house_trigger = yes }
+					}
+					add_opinion = {
+						target = scope:ftr_oligarchic_leaving_head
+						modifier = ftr_oligarchic_exit_opinion
+						years = ftr_oligarchic_exit_opinion_years_value
+					}
+				}
+			}
+		}
+		# The cooldown sits on the primary title, so a new head of the same realm inherits it.
+		# Template: set_variable with years in common/laws/00_realm_laws.txt:129-132.
+		primary_title ?= {
+			set_variable = {
+				name = ftr_oligarchic_cooldown
+				years = ftr_oligarchic_cooldown_years_value
+			}
+			# One summary line per cooldown set (ARCHITECTURE 3.0), inside the title so it is only written when a title got it.
+			# Template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+			save_scope_as = ftr_log_title
+			debug_log = ftr_debug_log_oligarchic_cooldown
+		}
+	}
+	else = {
+		save_scope_value_as = {
+			name = ftr_log_exit_penalty
+			value = 0
+		}
+	}
+	# The owner marker on the primary title is tested as well, because the refresh may already have removed the flag
+	# (government change, or becoming the vassal of a non oligarchic republic) before on_revoke runs.
+	if = {
+		limit = {
+			OR = {
+				gdp_is_assembly_head_trigger = yes
+				has_character_flag = ftr_oligarchic_modifiers_applied
+				primary_title ?= { has_variable = ftr_oligarchic_golden_book_owner }
+			}
+		}
+		save_scope_value_as = {
+			name = ftr_log_golden_book_cleared
+			value = 1
+		}
+		ftr_oligarchic_refresh_removal_effect = yes
+		ftr_oligarchic_clear_golden_book_effect = yes
+		ftr_oligarchic_remove_owner_marker_effect = yes
+		# Back to the patrician assembly at once, so there is no month with a golden book assembly but no oligarchy.
+		# Only from the golden book assembly: if the new type already switched the assembly (for example to Parliament),
+		# that choice is kept whatever order the game runs on_revoke and the new law's on_after_pass in.
+		if = {
+			limit = { has_realm_law = ftr_republic_assembly_composition_golden_book }
+			ftr_switch_assembly_effect = { LAW = republic_assembly_composition_patrician }
+		}
+		# The switch is skipped below duchy tier (ftr_shared_effects.txt), so the golden book assembly can still be in force
+		# until its can_keep fails. Its member list is rebuilt against the cleared registry (ARCHITECTURE 3.1, last paragraph).
+		# Only for a head, because a character who is no longer head has no assembly of their own.
+		# Template: update_assembly = yes on the head in common/scripted_effects/gdp_republic_effects.txt:1166.
+		if = {
+			limit = {
+				gdp_is_assembly_head_trigger = yes
+				has_realm_law = ftr_republic_assembly_composition_golden_book
+			}
+			update_assembly = yes
+		}
+	}
+	else = {
+		save_scope_value_as = {
+			name = ftr_log_golden_book_cleared
+			value = 0
+		}
+	}
+	# One summary line per leave (ARCHITECTURE 3.0), only when a part ran, so the republican vassals that follow
+	# their liege out of the type (and skip both parts) write nothing.
+	# Templates: saved value compared in a limit as scope:burgher_grant_tier >= 3 in common/scripted_effects/gdp_burgher_scripted_effects.txt:399,
+	# debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+	if = {
+		limit = {
+			OR = {
+				scope:ftr_log_exit_penalty > 0
+				scope:ftr_log_golden_book_cleared > 0
+			}
+		}
+		save_scope_as = ftr_log_head
+		debug_log = ftr_debug_log_oligarchic_leave
+	}
+}
+
+# Scope: a character. Removes the golden book owner marker from the primary title.
+# Guarded remove template: common/scripted_effects/gdp_merchant_scripted_effects.txt:1188-1191 (remove_variable),
+# guarded by has_variable on the primary title as in common/decisions/dlc_decisions/ep3_decisions.txt:736.
+ftr_oligarchic_remove_owner_marker_effect = {
+	primary_title ?= {
+		if = {
+			limit = { has_variable = ftr_oligarchic_golden_book_owner }
+			remove_variable = ftr_oligarchic_golden_book_owner
+		}
+	}
+}
+
+# Scope: a character. Cleanup for an oligarchy that ended without on_revoke, which the game does not promise
+# on a government change. If the primary title still owns a golden book but its holder no longer heads an oligarchy,
+# the golden book is cleared, so its houses do not count as inscribed in any oligarchy they belong to later.
+# Called from on_government_change before the refresh (ftr_oligarchic_on_actions.txt).
+# A head of the same oligarchy (for example after the type law is passed again) keeps the golden book.
+ftr_oligarchic_clear_orphan_golden_book_effect = {
+	if = {
+		limit = {
+			primary_title ?= { has_variable = ftr_oligarchic_golden_book_owner }
+			ftr_oligarchic_is_head_trigger = no
+		}
+		ftr_oligarchic_clear_golden_book_effect = yes
+		ftr_oligarchic_remove_owner_marker_effect = yes
+	}
+}
+
+# Scope: the former holder of a duchy-tier or higher title, in on_title_lost (scope:title is the lost title).
+# When a head loses the headship, the members have already moved to the new holder, so the removal part
+# (every_vassal of the old head) cannot reach them. This clears the assembly opinion from the members of the lost title.
+# Iteration template: scope:old_primary_title = { every_full_assembly_member = { ... } } in
+# common/scripted_effects/gdp_republic_effects.txt:1135-1145, guarded remove_opinion in common/scripted_effects/00_adultery_effects.txt:62-73.
+ftr_oligarchic_clear_lost_title_opinion_effect = {
+	if = {
+		limit = { has_character_flag = ftr_oligarchic_modifiers_applied }
+		save_scope_as = ftr_oligarchic_old_head
+		scope:title = {
+			every_full_assembly_member = {
+				limit = {
+					has_opinion_modifier = {
+						target = scope:ftr_oligarchic_old_head
+						modifier = ftr_oligarchic_assembly_opinion
+					}
+				}
+				remove_opinion = {
+					target = scope:ftr_oligarchic_old_head
+					modifier = ftr_oligarchic_assembly_opinion
+				}
+			}
+		}
+	}
+}

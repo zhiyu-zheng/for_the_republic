@@ -1,0 +1,125 @@
+######################################
+# For The Republic: shared effects   #
+######################################
+
+# Shared modules never name a specific ftr type, only capability flags (see ftr_shared_triggers.txt).
+
+### Assembly composition switch
+
+# Switches the head's assembly composition to LAW without the law's cost or on_pass effects.
+# Usage: ftr_switch_assembly_effect = { LAW = republic_assembly_composition_parliament }
+# Scope: a character. Does nothing for non-heads, because republican vassals hold the same type law as their liege.
+# Parameter template: $BUILDING$ in common/scripted_effects/00_building_effects.txt:1189-1199.
+# Switch template: add_realm_law_skip_effects then update_assembly in common/scripted_effects/gdp_republic_effects.txt:1166 and :1220.
+ftr_switch_assembly_effect = {
+	if = {
+		limit = {
+			gdp_is_assembly_head_trigger = yes
+			# The vanilla patrician, council, general and parliament compositions all require duchy tier
+			# (common/laws/04_republic_laws.txt:1146-1149, :1361-1364), so the switch is never forced below it.
+			highest_held_title_tier >= tier_duchy
+			NOT = { has_realm_law = $LAW$ }
+		}
+		add_realm_law_skip_effects = $LAW$
+		# Skipping effects also skips the composition law's own on_after_pass = { update_assembly = yes }
+		# (common/laws/04_republic_laws.txt:1380-1382), so the member list must be rebuilt here.
+		update_assembly = yes
+		# One summary line per switch (ARCHITECTURE 3.0). The loc key ends with the law key, so each composition has its own line,
+		# and a composition without a loc entry still logs its raw key, which names the law.
+		# Loc key template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360,
+		# parameter inside a key as in flag = eagle_training_$METHOD$ in common/scripted_effects/00_animal_effects.txt:2000.
+		# The character is saved for the loc text, like ftr_defense_head read by ftr_war.0001.desc.
+		save_scope_as = ftr_log_head
+		debug_log = ftr_debug_log_assembly_switch_$LAW$
+	}
+}
+
+# Switches to the vanilla Parliament if the head's type law carries ftr_adopts_parliament.
+# Called from the on_after_pass of every ftr type law, so a type opts in with the flag alone.
+# Scope: a character.
+ftr_adopt_parliament_effect = {
+	if = {
+		limit = { ftr_adopts_parliament_trigger = yes }
+		ftr_switch_assembly_effect = { LAW = republic_assembly_composition_parliament }
+	}
+}
+
+### Defense call
+
+# Calls one vassal into WAR on the side of HEAD. AI vassals join at once, player vassals get a letter to choose.
+# Usage (scope: the vassal): ftr_call_vassal_to_defense_effect = { HEAD = scope:defender WAR = scope:war }
+# The caller checks ftr_defense_call_war_applies_trigger and ftr_defense_call_vassal_eligible_trigger first.
+ftr_call_vassal_to_defense_effect = {
+	# Saved scopes travel with trigger_event, so the letter can name the war and the head.
+	# Template: save_scope_as = war in common/scripted_effects/00_war_effects.txt:2288-2294.
+	save_temporary_scope_as = ftr_defense_vassal
+	$WAR$ = { save_scope_as = ftr_defense_war }
+	$HEAD$ = { save_scope_as = ftr_defense_head }
+	if = {
+		limit = { is_ai = yes }
+		# Mark as called before adding, so a second caller (or another mod) sees was_called and skips this vassal.
+		# Template: hidden set_called_to then add_defender in common/character_interactions/00_alliance.txt:2812-2836
+		# (temporary vassal scope as in common/scripted_effects/00_interaction_effects.txt:873 and :894-895).
+		scope:ftr_defense_war = {
+			hidden_effect = { set_called_to = scope:ftr_defense_vassal }
+			add_defender = scope:ftr_defense_vassal
+		}
+	}
+	else = {
+		# Players are never pulled in by force. They are marked as called so they get only one letter per war,
+		# like vanilla marks a declined call to arms in the on_decline of call_ally_interaction, common/character_interactions/00_alliance.txt:424 and :520-527.
+		scope:ftr_defense_war = {
+			hidden_effect = { set_called_to = scope:ftr_defense_vassal }
+		}
+		trigger_event = ftr_war.0001
+	}
+}
+
+# Calls every eligible direct vassal of HEAD into WAR.
+# Usage: ftr_call_vassals_to_defense_effect = { HEAD = scope:defender WAR = scope:war }
+# Iteration template: every_vassal in common/scripted_effects/00_activity_effects.txt:2952.
+ftr_call_vassals_to_defense_effect = {
+	$WAR$ = { save_scope_as = ftr_defense_war }
+	$HEAD$ = {
+		save_scope_as = ftr_defense_head
+		every_vassal = {
+			limit = {
+				ftr_defense_call_vassal_eligible_trigger = {
+					HEAD = scope:ftr_defense_head
+					WAR = scope:ftr_defense_war
+				}
+			}
+			# Collected for the summary line below, which is never written per vassal (ARCHITECTURE 3.0).
+			# Same is_ai split as ftr_call_vassal_to_defense_effect: AI vassals are pulled in, players get a letter.
+			# Template: add_to_list inside every_vassal, then list_size, in common/casus_belli_types/09_mpo_wars.txt:2619-2630.
+			if = {
+				limit = { is_ai = yes }
+				add_to_list = ftr_defense_called_vassals
+			}
+			else = {
+				add_to_list = ftr_defense_letter_vassals
+			}
+			ftr_call_vassal_to_defense_effect = {
+				HEAD = scope:ftr_defense_head
+				WAR = scope:ftr_defense_war
+			}
+		}
+	}
+	# One summary line per war. The counts are saved values read only by the loc key.
+	# Template: save_scope_value_as with list_size, read by loc as [ec_vote_for|0], in
+	# events/activities/ecumenical_council_activity/pam_ecumenical_council_events.txt:4226-4234
+	# (loc: localization/english/dlc/pam/pam_ecumenical_council_events_l_english.yml:301).
+	# Log template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+	# Precedent for a debug_log loc key with a data function: debug_log = create_noble_family_title in
+	# common/scripted_effects/07_dlc_ep3_scripted_effects.txt:3571 (loc: localization/english/gui/specialinteractions_l_english.yml:516,
+	# [THIS.GetCharacter.GetNameNoTooltip]). It reads a THIS chain only, so saved scopes and saved values in the log text stay an in-game check.
+	save_scope_value_as = {
+		name = ftr_log_called_count
+		value = list_size:ftr_defense_called_vassals
+	}
+	save_scope_value_as = {
+		name = ftr_log_letter_count
+		value = list_size:ftr_defense_letter_vassals
+	}
+	debug_log = ftr_debug_log_defense_call
+}

@@ -1,0 +1,25 @@
+﻿l_simp_chinese:
+ # Republic type law (common/laws/ftr_republic_type_oligarchic.txt)
+ ftr_republic_type_oligarchic:0 "寡头共和国"
+ ftr_republic_type_oligarchic_effects:0 "$EFFECT_LIST_BULLET$#indent_newline:3 采用时，[realm|E]内所有[noble_family|E]和你自己的[house|E]都登记进金册，[assembly|E]改为[GetLaw( 'ftr_republic_assembly_composition_golden_book' ).GetName]#!\n$EFFECT_LIST_BULLET$#indent_newline:3 金册[houses|E]获得[GetModifier('ftr_golden_book_house_modifier').GetNameWithTooltip]#!\n$EFFECT_LIST_BULLET$#indent_newline:3 所有[assembly|E]成员对你的[opinion|E] #N -10#!#!\n$EFFECT_LIST_BULLET$#indent_newline:3 [assembly|E]权威变为[GetLaw( 'republic_assembly_authority_ceremonial' ).GetName]或采用[GetLaw( 'republican_despot_succession_law' ).GetName]时失效#!\n$EFFECT_LIST_BULLET$#indent_newline:3 主动离开（包括因采用[GetLaw( 'republican_despot_succession_law' ).GetName]而失效）时，[prestige_i]#N [EmptyScope.ScriptValue( 'ftr_oligarchic_exit_prestige_loss_value' )|0]#!，[treasury_i]#N -[EmptyScope.ScriptValue( 'ftr_oligarchic_exit_treasury_loss_value' )|0]#!，金册[noble_family|E]的[holders|E]对你的[opinion|E] #N -30#!，持续[EmptyScope.ScriptValue( 'ftr_oligarchic_exit_opinion_years_value' )|0]年，你的[primary_title|E]在[EmptyScope.ScriptValue( 'ftr_oligarchic_cooldown_years_value' )|0]年内不能再次采用。因失去[duchy|E][title_tier|E]或不再是[republic|E][government|E]而失效时不受惩罚#!\n\n#weak 仿照大议会封闭后的威尼斯。只有名列金册的家族能进入议会、分享贸易之利，元首不过是同侪之首。#!"
+ ftr_oligarchic_cooldown_tt:0 "你的[primary_title|E]在过去[EmptyScope.ScriptValue( 'ftr_oligarchic_cooldown_years_value' )|0]年内没有离开过[GetLaw( 'ftr_republic_type_oligarchic' ).GetName]"
+
+ # Assembly composition law (common/laws/ftr_republic_assembly_laws.txt)
+ ftr_republic_assembly_composition_golden_book:0 "金册议会"
+ ftr_republic_assembly_composition_golden_book_effects:0 "主要成员：\n$EFFECT_LIST_BULLET$[house|E]名列金册的[noble_family|E][holders|E]\n次要成员：\n$EFFECT_LIST_BULLET$无\n\n仅限[GetLaw( 'ftr_republic_type_oligarchic' ).GetName]\n\n#weak 只有名列金册的家族能进入[assembly|E]，之后兴起的家族被拒之门外。#!"
+
+ # House modifier (common/modifiers/ftr_oligarchic_modifiers.txt)
+ ftr_golden_book_house_modifier:0 "名列金册"
+ ftr_golden_book_house_modifier_desc:0 "该[house|E]名列共和国的金册，共享寡头统治与贸易之利。"
+
+ # Opinion modifiers (common/opinion_modifiers/ftr_oligarchic_opinion_modifiers.txt)
+ ftr_oligarchic_assembly_opinion:0 "不过是同侪之首"
+ ftr_oligarchic_exit_opinion:0 "背弃金册"
+
+ # debug_log 写入游戏日志的行（ARCHITECTURE 3.0，common/scripted_effects/ftr_oligarchic_effects.txt）
+ ftr_debug_log_oligarchic_adopt:0 "(FTR) 采用寡头：[ftr_log_head.GetName]"
+ ftr_debug_log_oligarchic_golden_book:0 "(FTR) 金册登记：[ftr_log_head.GetName]，登记家族[ftr_log_golden_book_house_count|0]个"
+ ftr_debug_log_oligarchic_add:0 "(FTR) 寡头刷新挂上：[ftr_log_head.GetName]，已续期金册家族修正和议员好感"
+ ftr_debug_log_oligarchic_removal:0 "(FTR) 寡头刷新移除：已移除[ftr_log_head.GetName]的标记和议员好感"
+ ftr_debug_log_oligarchic_cooldown:0 "(FTR) 寡头冷却：[ftr_log_title.GetName]在[EmptyScope.ScriptValue( 'ftr_oligarchic_cooldown_years_value' )|0]年内不能再次采用寡头"
+ ftr_debug_log_oligarchic_leave:0 "(FTR) 离开寡头：[ftr_log_head.GetName]，离开惩罚[ftr_log_exit_penalty|0]，金册清空[ftr_log_golden_book_cleared|0]（1为是，0为否）"

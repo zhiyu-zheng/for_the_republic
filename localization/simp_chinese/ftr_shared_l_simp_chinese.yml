@@ -1,0 +1,20 @@
+﻿l_simp_chinese:
+ # 互动：召封臣共御外敌（common/character_interactions/ftr_war_call_interactions.txt）
+ ftr_call_vassals_to_defense_interaction:0 "召集共御外敌"
+ ftr_call_vassals_to_defense_interaction_desc:0 "召集这名[vassal|E]加入你作为主要防御方、对抗外部[realm|E]的每一场[war|E]。由电脑控制的封臣会立即加入，由其他玩家扮演的封臣会收到一封信，自行决定。"
+ ftr_call_vassals_to_defense_no_war_tt:0 "你必须是一场对抗外部[realm|E]的[war|E]的主要防御方，且这场战争不是[civil_war|E]"
+ ftr_call_vassals_to_defense_not_eligible_tt:0 "[recipient.GetShortUIName|U]必须尚未参加或尚未被召集加入这场[war|E]，没有与你或进攻方交战，并且符合这类召集的条件：强制召集时必须是[republican|E]封臣，按好感召集时对你的[opinion|E]必须大于0"
+
+ # 给玩家封臣的信件（events/ftr_war_events.txt）
+ ftr_war.0001.t:0 "[ROOT.Char.GetTitledFirstName]，"
+ ftr_war.0001.desc:0 "敌人正在[ftr_defense_war.GetName]中向[ftr_defense_head.GetPrimaryTitle.GetNameNoTier]进军。作为你的[liege|E]，我召你拿起武器，与我们一同保卫家园。\n\n你愿意响应召唤吗？"
+ ftr_war.0001.a:0 "我愿与你并肩作战。"
+ ftr_war.0001.b:0 "这场战争与我无关。"
+
+ # debug_log 写入游戏日志的行（ARCHITECTURE 3.0）。本地化文本里方括号会被当成数据函数，所以前缀写成 (FTR)。
+ # 议会切换（ftr_switch_assembly_effect），每种议会构成一个键，键名以法律键结尾。
+ ftr_debug_log_assembly_switch_republic_assembly_composition_parliament:0 "(FTR) 议会切换：[ftr_log_head.GetName]改为普遍议会"
+ ftr_debug_log_assembly_switch_republic_assembly_composition_patrician:0 "(FTR) 议会切换：[ftr_log_head.GetName]改为贵人议会"
+ ftr_debug_log_assembly_switch_ftr_republic_assembly_composition_golden_book:0 "(FTR) 议会切换：[ftr_log_head.GetName]改为金册议会"
+ # 开战时召封臣入战（ftr_call_vassals_to_defense_effect）
+ ftr_debug_log_defense_call:0 "(FTR) 召封臣入战：[ftr_defense_head.GetName]，战争[ftr_defense_war.GetName]，拉入AI封臣[ftr_log_called_count|0]人，给玩家封臣发信[ftr_log_letter_count|0]封"

@@ -1,0 +1,112 @@
+#########################################
+# For The Republic: Oligarchic Republic #
+# script values                         #
+#########################################
+
+# Every tunable number of the oligarchy lives here, except the law modifier block (law file, @ constants at its top),
+# the house modifier (ftr_oligarchic_modifiers.txt) and the opinion sizes (ftr_oligarchic_opinion_modifiers.txt).
+# All numbers are drafts from DESIGN.md and will be rebalanced with the other types.
+
+### Revoke cost
+
+# Leaving costs about three times the entry cost, so the head thinks twice before giving up the golden book.
+# Built on the shared pass cost so a change to the shared formula moves both.
+# Template for a script value scaled by another value: standard_activity_base_cost in common/script_values/00_activity_values.txt:778-781.
+ftr_oligarchic_revoke_cost_multiplier_value = 3
+
+ftr_oligarchic_revoke_prestige_cost_value = {
+	value = ftr_republic_type_prestige_cost_value
+	multiply = ftr_oligarchic_revoke_cost_multiplier_value
+}
+
+ftr_oligarchic_revoke_treasury_cost_value = {
+	value = ftr_republic_type_treasury_cost_value
+	multiply = ftr_oligarchic_revoke_cost_multiplier_value
+}
+
+### Exit penalty (on_revoke)
+
+# About twice the vanilla base type cost (2000 prestige, 1000 treasury, common/laws/04_republic_laws.txt:6-7).
+# Prestige is stored as a negative number because add_prestige takes it directly,
+# like major_prestige_loss in common/script_values/00_basic_values.txt:1070-1073.
+ftr_oligarchic_exit_prestige_loss_value = -4000
+# Treasury is positive because remove_treasury_or_gold takes the amount to remove
+# (template: remove_treasury_or_gold = medium_treasury_or_gold_value in events/activities/hold_court_activity/hold_court_events_general.txt:822).
+ftr_oligarchic_exit_treasury_loss_value = 2000
+# How long the golden book holders resent the head who left.
+ftr_oligarchic_exit_opinion_years_value = 10
+
+### Cooldown
+
+# Years before the same primary title may adopt the oligarchy again after leaving it,
+# so a head cannot leave and re-enter to re-register the golden book.
+ftr_oligarchic_cooldown_years_value = 20
+
+### Refresh
+
+# Duration of the golden book house modifier and of the assembly opinion.
+# Both are re-applied every quarter, so one year leaves a wide margin and a missed refresh never opens a gap,
+# while an oligarchy that ends without on_revoke loses them within a year.
+ftr_oligarchic_refresh_years_value = 1
+
+### AI
+
+# Number of noble families in the realm from which a golden book is worth having.
+ftr_oligarchic_ai_noble_family_threshold_value = 3
+
+# Keep bonus. Vanilla gives 1 (gdp_ai_keep_republic_type_extra_score_value, common/script_values/gdp_republic_ai_values.txt:165),
+# the oligarchy gives more because leaving it is costly.
+ftr_oligarchic_ai_keep_extra_score_value = 2
+
+# Scope: the ruler deciding on the type. Vanilla 0 to 3 scale before the keep bonus.
+# Template: ai_will_do_republic_type_noble_value in common/script_values/gdp_republic_ai_values.txt:127-154.
+ftr_oligarchic_ai_will_do_value = {
+	value = 0
+	# A golden book only means something with several noble families to register.
+	if = {
+		limit = {
+			any_noble_family = {
+				count >= ftr_oligarchic_ai_noble_family_threshold_value
+			}
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			highest_held_title_tier >= tier_kingdom
+		}
+		add = 1
+	}
+
+	# Cultural reasons, same tradition test as common/laws/04_republic_laws.txt:583-585
+	if = {
+		limit = {
+			culture ?= {
+				has_cultural_tradition = tradition_ruling_caste
+			}
+		}
+		add = 1
+	}
+
+	# Extra scoring to make sure we are more likely to keep the current type, and not swap back and forth
+	if = {
+		limit = { has_realm_law = ftr_republic_type_oligarchic }
+		add = ftr_oligarchic_ai_keep_extra_score_value
+	}
+
+	# Never aim for the type when it would be lost again at once (and trigger the exit penalty).
+	if = {
+		limit = { ftr_oligarchic_head_conditions_trigger = no }
+		multiply = 0
+	}
+}
+
+# The golden book assembly must outscore every vanilla composition, or the AI votes back to the patrician assembly.
+# The patrician assembly scores up to about 6 (common/script_values/gdp_republic_ai_values.txt:862-916).
+# Template: ai_will_do_republic_assembly_composition_roman_senate_value in common/script_values/gdp_republic_ai_values.txt:1102-1107.
+ftr_oligarchic_golden_book_assembly_ai_will_do_value = {
+	value = 20
+
+	# Grace period
+	multiply = ai_law_grace_period_value
+}

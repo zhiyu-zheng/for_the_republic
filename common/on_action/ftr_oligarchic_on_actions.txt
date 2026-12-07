@@ -1,0 +1,76 @@
+###########################################
+# For The Republic: Oligarchic Republic   #
+# on_actions                              #
+###########################################
+
+# Each vanilla on_action only gets a child on_action appended to its on_actions list, never an effect block,
+# because a second effect block on a vanilla on_action conflicts with the vanilla one.
+# Template: the modding example in common/on_action/_on_actions.info:106-118.
+# Every child calls ftr_oligarchic_refresh_effect (ARCHITECTURE 3.1). The effect does nothing for characters that neither
+# carry ftr_oligarchic_modifiers_applied nor head an oligarchic republic, so the frequent hooks stay cheap.
+
+# A title is transferred to a new character. root = the new holder (common/on_action/title_on_actions.txt:379-383).
+# A newly elected or inheriting head gets the flag, the house modifiers and the assembly opinion at once.
+on_title_gain = {
+	on_actions = { ftr_oligarchic_on_title_gain }
+}
+
+ftr_oligarchic_on_title_gain = {
+	# Only duchy-tier or higher titles can make a head of an oligarchy, so baronies and counties are skipped.
+	# Trigger block template: on_term_ended_events in common/on_action/title_on_actions.txt:346-351,
+	# title tier test as in common/on_action/title_on_actions.txt:520.
+	trigger = {
+		scope:title.tier >= tier_duchy
+	}
+	effect = {
+		ftr_oligarchic_refresh_effect = yes
+	}
+}
+
+# A title is lost by a character. root = the old holder, scope:title = the lost title, which has already changed hands
+# (common/on_action/title_on_actions.txt:3884-3891).
+# A head who lost the headship loses the flag and the assembly opinion of the members, who now sit in the new holder's assembly.
+on_title_lost = {
+	on_actions = { ftr_oligarchic_on_title_lost }
+}
+
+ftr_oligarchic_on_title_lost = {
+	# Only losing a duchy-tier or higher title can end a headship or drop the head below duchy tier.
+	# Same trigger template as ftr_oligarchic_on_title_gain.
+	trigger = {
+		scope:title.tier >= tier_duchy
+	}
+	effect = {
+		# Before the refresh, which removes the flag this cleanup is gated on.
+		ftr_oligarchic_clear_lost_title_opinion_effect = yes
+		ftr_oligarchic_refresh_effect = yes
+	}
+}
+
+# root = the character who changed government (common/on_action/government_on_actions.txt:3-5).
+# A head who is no longer a republic stops being a head, the removal part clears the flag.
+on_government_change = {
+	on_actions = { ftr_oligarchic_on_government_change }
+}
+
+ftr_oligarchic_on_government_change = {
+	effect = {
+		# Clears a golden book left without an oligarchy, in case the game drops the type law without on_revoke.
+		ftr_oligarchic_clear_orphan_golden_book_effect = yes
+		ftr_oligarchic_refresh_effect = yes
+	}
+}
+
+# Fallback and regular refresh, once a quarter for playable characters. root = the character
+# (common/on_action/yearly_on_actions.txt:3195-3198).
+# This is also the yearly refresh of the golden book house modifier and the assembly opinion, done every quarter
+# so their one-year durations never lapse between two refreshes.
+quarterly_playable_pulse = {
+	on_actions = { ftr_oligarchic_quarterly_pulse }
+}
+
+ftr_oligarchic_quarterly_pulse = {
+	effect = {
+		ftr_oligarchic_refresh_effect = yes
+	}
+}

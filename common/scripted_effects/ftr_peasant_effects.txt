@@ -1,0 +1,180 @@
+#########################################
+# For The Republic: Peasant Republic    #
+#########################################
+
+# Self-rule dividend: once a year the head of a Peasant Republic grants every county of the realm a one-year county modifier
+# chosen by that county's popular opinion (see common/modifiers/ftr_peasant_modifiers.txt).
+#
+# Bookkeeping, so the dividend can be withdrawn when the head stops leading a Peasant Republic:
+# 1. The head carries the character flag ftr_peasant_modifiers_applied and the variable list ftr_peasant_dividend_counties
+#    (the counties it granted a dividend to).
+# 2. Each granted county carries the variable ftr_peasant_dividend_granter (the head that granted it). A county that has
+#    since passed to another Peasant Republic and got that head's dividend is therefore never stripped by the old head.
+
+### County level
+
+# Scope: a county title. Removes every dividend modifier and the granter mark.
+# Template: remove_county_modifier in common/decisions/06_ce1_decisions.txt:554-556,
+# remove_variable in common/scripted_effects/00_accolades_scripted_effects.txt:4710.
+ftr_peasant_strip_dividend_county_effect = {
+	remove_county_modifier = ftr_peasant_dividend_growth_modifier
+	remove_county_modifier = ftr_peasant_dividend_tax_modifier
+	remove_county_modifier = ftr_peasant_dividend_decline_modifier
+	remove_variable = ftr_peasant_dividend_granter
+}
+
+### Head level
+
+# Scope: a character. Withdraws the dividend from every county this character granted it to and clears the bookkeeping.
+# Used when the character no longer heads a Peasant Republic, and before every new yearly grant.
+# Templates: every_in_list = { variable = ... } then clear_variable_list in
+# common/scripted_effects/00_decisions_effects.txt:3335-3341, the owner check var:sighting_owner ?= root in
+# common/activities/activity_types/hunt.txt:1233, save_temporary_scope_as in common/scripted_effects/00_interaction_effects.txt:873.
+ftr_peasant_withdraw_dividend_effect = {
+	save_temporary_scope_as = ftr_peasant_granter
+	every_in_list = {
+		variable = ftr_peasant_dividend_counties
+		limit = {
+			var:ftr_peasant_dividend_granter ?= scope:ftr_peasant_granter
+		}
+		ftr_peasant_strip_dividend_county_effect = yes
+	}
+	clear_variable_list = ftr_peasant_dividend_counties
+}
+
+# Scope: a character (the head). Grants this year's dividend to every county of the realm, vassal counties included.
+# Hidden because the per-county list would flood the law confirmation tooltip when called from on_after_pass.
+# Iteration template: every_sub_realm_county with add_county_modifier in common/scripted_effects/00_decisions_effects.txt:1-15.
+# One-year county modifier template: add_county_modifier = { modifier = ... years = ... } in
+# events/activities/coronation_activity/coronation_events_6.txt:9603-9606.
+# Hidden effect template: common/scripted_effects/00_decisions_effects.txt:3282.
+ftr_peasant_grant_dividend_effect = {
+	hidden_effect = {
+		save_temporary_scope_as = ftr_peasant_granter
+		# Last year's grants are withdrawn first, so counties that left the realm since then lose them.
+		ftr_peasant_withdraw_dividend_effect = yes
+		every_sub_realm_county = {
+			# Strip first so the modifiers never stack and a county can move between the three versions.
+			ftr_peasant_strip_dividend_county_effect = yes
+			if = {
+				limit = {
+					ftr_peasant_county_content_trigger = yes
+					ftr_peasant_county_below_max_prosperity_trigger = yes
+				}
+				add_county_modifier = {
+					modifier = ftr_peasant_dividend_growth_modifier
+					years = 1
+				}
+			}
+			else_if = {
+				limit = {
+					ftr_peasant_county_content_trigger = yes
+				}
+				# Prosperity is at max_prosperity_level (common/script_values/00_basic_values.txt:1549), so growth becomes farming tax.
+				add_county_modifier = {
+					modifier = ftr_peasant_dividend_tax_modifier
+					years = 1
+				}
+			}
+			else_if = {
+				limit = {
+					ftr_peasant_county_unrest_trigger = yes
+				}
+				add_county_modifier = {
+					modifier = ftr_peasant_dividend_decline_modifier
+					years = 1
+				}
+			}
+			# Record the grant on both sides. Templates: set_variable with a character value on a county in
+			# common/scripted_effects/00_hunt_effects.txt:4199-4203, add_to_variable_list with target = prev in
+			# common/scripted_effects/00_decisions_effects.txt:3288-3293.
+			if = {
+				limit = { ftr_peasant_county_has_dividend_trigger = yes }
+				set_variable = {
+					name = ftr_peasant_dividend_granter
+					value = scope:ftr_peasant_granter
+				}
+				scope:ftr_peasant_granter = {
+					add_to_variable_list = {
+						name = ftr_peasant_dividend_counties
+						target = prev
+					}
+				}
+			}
+		}
+		# Template: add_character_flag = <flag> in common/scripted_effects/00_animal_effects.txt:65.
+		add_character_flag = ftr_peasant_modifiers_applied
+		# One summary line per head and grant (ARCHITECTURE 3.0), never one per county. The branch counts are read
+		# from the head's list of granted counties after the loop (script values in ftr_peasant_values.txt).
+		# Templates: save_scope_value_as read by loc as [ec_vote_for|0] in
+		# events/activities/ecumenical_council_activity/pam_ecumenical_council_events.txt:4227-4234,
+		# debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+		save_scope_as = ftr_log_head
+		save_scope_value_as = {
+			name = ftr_log_growth_count
+			value = ftr_peasant_log_growth_county_count_value
+		}
+		save_scope_value_as = {
+			name = ftr_log_tax_count
+			value = ftr_peasant_log_tax_county_count_value
+		}
+		save_scope_value_as = {
+			name = ftr_log_decline_count
+			value = ftr_peasant_log_decline_county_count_value
+		}
+		save_scope_value_as = {
+			name = ftr_log_no_dividend_count
+			value = ftr_peasant_log_no_dividend_county_count_value
+		}
+		debug_log = ftr_debug_log_peasant_dividend
+	}
+}
+
+# Scope: a character. Removal part of the refresh pattern (ARCHITECTURE 3.1).
+# Called from on_revoke of the type law directly, and from ftr_peasant_refresh_effect.
+# Template: remove_character_flag in common/scripted_effects/00_decisions_effects.txt:3339.
+ftr_peasant_remove_dividend_effect = {
+	if = {
+		limit = { has_character_flag = ftr_peasant_modifiers_applied }
+		# Counted before the withdrawal empties the list, for the log line below.
+		# Template: save_scope_value_as in events/activities/ecumenical_council_activity/pam_ecumenical_council_events.txt:4227-4230.
+		save_scope_value_as = {
+			name = ftr_log_recorded_count
+			value = ftr_peasant_log_recorded_county_count_value
+		}
+		hidden_effect = {
+			ftr_peasant_withdraw_dividend_effect = yes
+			remove_character_flag = ftr_peasant_modifiers_applied
+		}
+		# One summary line per removal (ARCHITECTURE 3.0).
+		# Template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
+		save_scope_as = ftr_log_head
+		debug_log = ftr_debug_log_peasant_removal
+	}
+}
+
+# Scope: a character. Refresh pattern of ARCHITECTURE 3.1, called from on_after_pass and the
+# on_title_gain, on_title_lost, on_government_change and quarterly_playable_pulse child on_actions.
+# Peasant variant: the dividend is a yearly grant, so a head that still qualifies keeps this year's grant untouched
+# instead of having it removed and re-evaluated every quarter. Only a character that no longer qualifies is stripped,
+# and a qualifying head without the flag (new head, or the type just adopted) gets its first grant at once.
+# The yearly re-grant is done by the ftr_peasant_yearly_dividend_pulse child on_action.
+ftr_peasant_refresh_effect = {
+	# Removal part: anyone carrying the flag who no longer heads a Peasant Republic (left the type, lost the head seat,
+	# changed government, or died).
+	if = {
+		limit = {
+			has_character_flag = ftr_peasant_modifiers_applied
+			ftr_peasant_is_dividend_head_trigger = no
+		}
+		ftr_peasant_remove_dividend_effect = yes
+	}
+	# Add part: only the head holding the law.
+	if = {
+		limit = {
+			ftr_peasant_is_dividend_head_trigger = yes
+			NOT = { has_character_flag = ftr_peasant_modifiers_applied }
+		}
+		ftr_peasant_grant_dividend_effect = yes
+	}
+}

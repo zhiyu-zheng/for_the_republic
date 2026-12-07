@@ -1,0 +1,20 @@
+﻿l_english:
+ # Interaction: call vassals to defense (common/character_interactions/ftr_war_call_interactions.txt)
+ ftr_call_vassals_to_defense_interaction:0 "Call to Defense"
+ ftr_call_vassals_to_defense_interaction_desc:0 "Call this [vassal|E] into every [war|E] in which you are the primary defender against a foreign [realm|E]. A computer-controlled vassal joins at once, a vassal played by another player receives a letter and chooses."
+ ftr_call_vassals_to_defense_no_war_tt:0 "You must be the primary defender in a [war|E] against a foreign [realm|E] that is not a [civil_war|E]"
+ ftr_call_vassals_to_defense_not_eligible_tt:0 "[recipient.GetShortUIName|U] must not already fight in or have been called to that [war|E], must not be at war with you or with the attacker, and must answer this kind of call: a [republican|E] vassal under a forced call, or a vassal with positive [opinion|E] of you under a call by opinion"
+
+ # Letter to a player vassal (events/ftr_war_events.txt)
+ ftr_war.0001.t:0 "[ROOT.Char.GetTitledFirstName],"
+ ftr_war.0001.desc:0 "Enemies march against [ftr_defense_head.GetPrimaryTitle.GetNameNoTier] in the [ftr_defense_war.GetName]. As your [liege|E], I call upon you to take up arms and stand with us in our common defense.\n\nWill you answer the call?"
+ ftr_war.0001.a:0 "I will stand with you."
+ ftr_war.0001.b:0 "This war is not mine to fight."
+
+ # Game log lines written by debug_log (ARCHITECTURE 3.0). Square brackets start a data function in loc text, so the prefix is (FTR).
+ # Assembly switch (ftr_switch_assembly_effect), one key per composition, the key ends with the law key.
+ ftr_debug_log_assembly_switch_republic_assembly_composition_parliament:0 "(FTR) Assembly switch: [ftr_log_head.GetName] now has the Parliament composition"
+ ftr_debug_log_assembly_switch_republic_assembly_composition_patrician:0 "(FTR) Assembly switch: [ftr_log_head.GetName] now has the Patrician composition"
+ ftr_debug_log_assembly_switch_ftr_republic_assembly_composition_golden_book:0 "(FTR) Assembly switch: [ftr_log_head.GetName] now has the Golden Book composition"
+ # Defense call at war start (ftr_call_vassals_to_defense_effect)
+ ftr_debug_log_defense_call:0 "(FTR) Defense call: [ftr_defense_head.GetName] in [ftr_defense_war.GetName], [ftr_log_called_count|0] AI vassals called in, [ftr_log_letter_count|0] letters sent to player vassals"

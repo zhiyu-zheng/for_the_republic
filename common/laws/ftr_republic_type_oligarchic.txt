@@ -1,0 +1,115 @@
+#########################################
+# For The Republic: Oligarchic Republic #
+#########################################
+
+# Law modifier numbers are file-local @ constants so they can be rebalanced in one place.
+# The @ constants are a style choice matching vanilla common/laws/04_republic_laws.txt:6-13. A law modifier block can also read
+# a named script value (common/laws/04_republic_laws.txt:24), as the confederal and peasant laws do.
+@ftr_oligarchic_trade_capacity = 0.15
+@ftr_oligarchic_trade_competitiveness = 20
+@ftr_oligarchic_trade_post_limit = 1
+@ftr_oligarchic_capital_popular_opinion = -15
+
+# Template: republic_type_noble in common/laws/04_republic_laws.txt:524-630 (law block, pass phrases, flags, can_keep,
+# on_pass, requires_approve, ai_will_do), with pass_cost from the shared values (ftr_shared_values.txt).
+ftr_republic_type_oligarchic = {
+	law_group_type = republic_type
+	# Registered in ARCHITECTURE 3.0. Vanilla types use 1 to 6.
+	index = 7
+
+	pass_phrase =  republic_type_pass_phrase
+	confirmation_title = republic_type_pass_phrase
+	confirmation_button_text = republic_type_confirmation_button_text
+
+	# The republic's share of the bonuses sits on the head, because a law modifier only reaches its holder.
+	# Modifier keys: trade_capacity_mult (common/laws/04_republic_laws.txt:407), trade_competitiveness_add and
+	# trade_post_limit_add (common/laws/04_republic_laws.txt:809-810), character_capital_popular_opinion_add (common/laws/04_republic_laws.txt:25).
+	modifier = {
+		trade_capacity_mult = @ftr_oligarchic_trade_capacity
+		trade_competitiveness_add = @ftr_oligarchic_trade_competitiveness
+		trade_post_limit_add = @ftr_oligarchic_trade_post_limit
+		character_capital_popular_opinion_add = @ftr_oligarchic_capital_popular_opinion
+	}
+
+	# Same vanilla flags as every republic type (common/laws/04_republic_laws.txt:542-543).
+	flag = uses_republic_type
+	flag = can_change_succession_laws
+	# Marks an ftr type for the shared modules (ARCHITECTURE 3.0). The oligarchy has no defense call and keeps
+	# its own assembly, so it carries none of the capability flags.
+	flag = ftr_republic_type
+
+	# Template: can_keep of republic_type_noble in common/laws/04_republic_laws.txt:545-557.
+	# Vassal branch follows the liege as in vanilla. The head keeps the type only while it meets the oligarchy's conditions,
+	# otherwise the game replaces it with the default type within a month (common/laws/_laws.info:15-21).
+	can_keep = {
+		trigger_if = {
+			limit = {
+				gdp_is_assembly_head_trigger = no
+			}
+			liege ?= {
+				has_realm_law = ftr_republic_type_oligarchic
+			}
+		}
+		trigger_else = {
+			ftr_oligarchic_head_conditions_trigger = yes
+		}
+	}
+
+	# A head never starts as an oligarchy, a vassal starts with it only when its liege has it
+	# (should_start_with always includes can_keep, common/laws/_laws.info:57-63).
+	should_start_with = {
+		gdp_is_assembly_head_trigger = no
+	}
+
+	# The head conditions are repeated here so the type cannot be passed only to be lost within a month,
+	# which would also charge the exit penalty. The cooldown is read from the primary title, so a new head inherits it.
+	# Cooldown template: has_variable cooldown check in can_pass of crown_authority_1, common/laws/00_realm_laws.txt:94-103,
+	# written as a custom_tooltip like the can_pass of republic_type_maritime, common/laws/04_republic_laws.txt:428-431.
+	can_pass = {
+		ftr_oligarchic_head_conditions_trigger = yes
+		custom_tooltip = {
+			text = ftr_oligarchic_cooldown_tt
+			NOT = {
+				primary_title ?= { has_variable = ftr_oligarchic_cooldown }
+			}
+		}
+	}
+
+	# Shared cost, same formula as vanilla types (ftr_shared_values.txt).
+	pass_cost = {
+		prestige = ftr_republic_type_prestige_cost_value
+		treasury = ftr_republic_type_treasury_cost_value
+	}
+
+	# About three times the entry cost. Whether the type change window charges it is a test item (ARCHITECTURE 6).
+	# Template: revoke_cost with a script value in common/laws/00_succession_laws.txt:1129-1131, documented in common/laws/_laws.info:102-106.
+	revoke_cost = {
+		prestige = ftr_oligarchic_revoke_prestige_cost_value
+		treasury = ftr_oligarchic_revoke_treasury_cost_value
+	}
+
+	on_pass = {
+		# Remove modifiers.
+		remove_law_related_modifiers_effect = yes
+	}
+
+	# Registers the golden book, switches to the golden book assembly and applies the refresh.
+	# Hook documented in common/laws/_laws.info:181-189.
+	on_after_pass = {
+		# Shared parliament switch, a no-op here because the law lacks ftr_adopts_parliament. Kept so every ftr type runs the same hook.
+		ftr_adopt_parliament_effect = yes
+		ftr_oligarchic_adopt_effect = yes
+	}
+
+	# Exit penalty for a voluntary exit, then cleanup of the golden book and the assembly.
+	# Hook documented in common/laws/_laws.info:191-197. Not run when the law is replaced through inheritance.
+	on_revoke = {
+		ftr_oligarchic_leave_effect = yes
+	}
+
+	requires_approve = { always = no }
+
+	ai_will_do = {
+		value = ftr_oligarchic_ai_will_do_value
+	}
+}

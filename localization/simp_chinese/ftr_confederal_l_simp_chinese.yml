@@ -1,0 +1,29 @@
+﻿l_simp_chinese:
+ # 法律（common/laws/ftr_republic_type_confederal.txt）
+ ftr_republic_type_confederal:0 "邦联共和国"
+ ftr_republic_type_confederal_effects:0 "$EFFECT_LIST_BULLET$#indent_newline:3 每个[landed|E]的[republican|E][vassal|E]使[primary_title|E]的[title_men_at_arms|E]上限#P +[EmptyScope.ScriptValue('ftr_confederal_title_maa_per_vassal_value')|0]#!#!\n$EFFECT_LIST_BULLET$#indent_newline:3 [domain_limit|E]固定为#N 1#!#!\n$EFFECT_LIST_BULLET$#indent_newline:3 每个[capital|E][prosperity|E]至少为[EmptyScope.ScriptValue('medium_prosperity_level')|0]、持有[county|E]或更高头衔的[republican|E][vassal|E]使每月[prestige|E]#P +[EmptyScope.ScriptValue('ftr_confederal_prestige_per_vassal_capital_value')|2]#!#!\n$EFFECT_LIST_BULLET$#indent_newline:3 在对抗外部[realm|E]的防御[war|E]中，持有[county|E]或更高头衔的电脑控制[republican|E][vassal|E]无论[opinion|E]如何都会立即参战，玩家扮演的封臣会收到一封信#!\n$EFFECT_LIST_BULLET$#indent_newline:3 采用时，[assembly|E]改为[GetLaw( 'republic_assembly_composition_parliament' ).GetName]#!\n$EFFECT_LIST_BULLET$#indent_newline:3 #N 从[republican|E][vassal|E]手中[revoke|E][county|E]或更高的[title|E]时，[tyranny|E] +[EmptyScope.ScriptValue('ftr_confederal_revocation_tyranny_value')|0]，[prestige|E] -[EmptyScope.ScriptValue('ftr_confederal_revocation_prestige_cost_value')|0]，其他所有[republican|E][vassal|E]对你的[opinion|E] -20，持续10年#!#!\n\n#weak 由自治共和国结成的同盟，成员彼此立誓共御外敌。各成员自管钱粮，任何一方遭到攻击时一同出兵。#!"
+
+ # 脚本修正（common/modifiers/ftr_confederal_modifiers.txt）
+ ftr_confederal_title_maa_modifier:0 "邦联部队"
+ ftr_confederal_title_maa_modifier_desc:0 "邦联每个有领地的共和制成员都备有一支常备部队，随时听候主头衔调遣。"
+ ftr_confederal_title_maa_scale_desc:0 "\t#weak 每个[landed|E]的[republican|E][vassal|E]#!"
+ ftr_confederal_vassal_prestige_modifier:0 "繁荣的诸州"
+ ftr_confederal_vassal_prestige_modifier_desc:0 "邦联各成员首府的繁荣，为其领袖增添了光彩。"
+ ftr_confederal_vassal_prestige_scale_desc:0 "\t#weak 每个[capital|E][prosperity|E]至少为[EmptyScope.ScriptValue('medium_prosperity_level')|0]、持有[county|E]或更高头衔的[republican|E][vassal|E]#!"
+ ftr_confederal_domain_limit_duchy_modifier:0 "邦联直辖领"
+ ftr_confederal_domain_limit_duchy_modifier_desc:0 "邦联的领袖亲自持有的土地不超过一个伯爵领，其余都归各成员所有。"
+ ftr_confederal_domain_limit_kingdom_modifier:0 "邦联直辖领"
+ ftr_confederal_domain_limit_kingdom_modifier_desc:0 "$ftr_confederal_domain_limit_duchy_modifier_desc$"
+ ftr_confederal_domain_limit_empire_modifier:0 "邦联直辖领"
+ ftr_confederal_domain_limit_empire_modifier_desc:0 "$ftr_confederal_domain_limit_duchy_modifier_desc$"
+
+ # 好感修正（common/opinion_modifiers/ftr_confederal_opinion_modifiers.txt）
+ ftr_confederal_revocation_opinion:0 "剥夺了邦联成员的头衔"
+
+ # 剥夺惩罚通知（common/scripted_effects/ftr_confederal_effects.txt）
+ ftr_confederal_revocation_penalty_message:0 "违背邦联盟约"
+
+ # debug_log 写入游戏日志的行（ARCHITECTURE 3.0，common/scripted_effects/ftr_confederal_effects.txt）
+ ftr_debug_log_confederal_removal:0 "(FTR) 邦联刷新移除：已移除[ftr_log_head.GetName]的修正"
+ ftr_debug_log_confederal_add:0 "(FTR) 邦联刷新挂上：[ftr_log_head.GetName]，常备兵团按[ftr_log_regiment_count|0]名封臣计，威望按[ftr_log_prestige_vassal_count|0]座封臣首府计，直辖上限档位[ftr_log_domain_step_tier|0]（0为无，3公爵，4王国，5帝国）"
+ ftr_debug_log_confederal_revocation:0 "(FTR) 邦联剥夺惩罚：[ftr_log_head.GetName]剥夺了[previous_holder.GetName]的[title.GetName]，暴政 +[EmptyScope.ScriptValue('ftr_confederal_revocation_tyranny_value')|0]，威望 -[EmptyScope.ScriptValue('ftr_confederal_revocation_prestige_cost_value')|0]，[ftr_log_witness_count|0]名共和制封臣心生不满"

@@ -1,0 +1,53 @@
+#####################################
+# For The Republic: shared values   #
+#####################################
+
+# Pass cost shared by every ftr republic type law.
+# One definition for all types, so a balance change is made here once and no type file can drift.
+# A type law uses them as:
+#	pass_cost = {
+#		prestige = ftr_republic_type_prestige_cost_value
+#		treasury = ftr_republic_type_treasury_cost_value
+#	}
+# Template for using a script value as a law cost: common/laws/04_republic_laws.txt:1155-1157 (total_republic_law_prestige_cost).
+
+# Same base numbers as the vanilla republic types, so an ftr type costs the same as a vanilla one.
+# Template: common/laws/04_republic_laws.txt:6-7
+@ftr_republic_type_prestige_cost = 2000
+@ftr_republic_type_treasury_cost = 1000
+
+# Realm size surcharge is 1% of the base cost per county, as in vanilla (04_republic_laws.txt:10-11).
+@ftr_republic_type_realm_size_prestige_cost = @[ftr_republic_type_prestige_cost * 0.01]
+@ftr_republic_type_realm_size_treasury_cost = @[ftr_republic_type_treasury_cost * 0.01]
+
+# Template: the prestige half of pass_cost in common/laws/04_republic_laws.txt:47-60, with desc lines kept so the cost tooltip shows the same breakdown as vanilla.
+ftr_republic_type_prestige_cost_value = {
+	add = {
+		value = @ftr_republic_type_prestige_cost
+		desc = BASE
+	}
+	if = {
+		limit = { sub_realm_size > 1 }
+		add = {
+			value = @ftr_republic_type_realm_size_prestige_cost
+			multiply = sub_realm_size # Per county within the (sub)realm
+			desc = realm_size
+		}
+	}
+}
+
+# Template: the treasury half of pass_cost in common/laws/04_republic_laws.txt:61-74
+ftr_republic_type_treasury_cost_value = {
+	add = {
+		value = @ftr_republic_type_treasury_cost
+		desc = BASE
+	}
+	if = {
+		limit = { sub_realm_size > 1 }
+		add = {
+			value = @ftr_republic_type_realm_size_treasury_cost
+			multiply = sub_realm_size # Per county within the (sub)realm
+			desc = realm_size
+		}
+	}
+}
