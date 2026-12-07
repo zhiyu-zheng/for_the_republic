@@ -6,10 +6,10 @@
  ftr_call_vassals_to_defense_not_eligible_tt:0 "[recipient.GetShortUIName|U] must not already fight in or have been called to that [war|E], must not be at war with you or with the attacker, and must answer this kind of call: a [republican|E] vassal under a forced call, or a vassal with positive [opinion|E] of you under a call by opinion"
 
  # Letter to a player vassal (events/ftr_war_events.txt)
- ftr_war.0001.t:0 "[ROOT.Char.GetTitledFirstName],"
- ftr_war.0001.desc:0 "Enemies march against [ftr_defense_head.GetPrimaryTitle.GetNameNoTier] in the [ftr_defense_war.GetName]. As your [liege|E], I call upon you to take up arms and stand with us in our common defense.\n\nWill you answer the call?"
- ftr_war.0001.a:0 "I will stand with you."
- ftr_war.0001.b:0 "This war is not mine to fight."
+ ftr_war.0001.t:0 "To [ROOT.Char.GetTitledFirstName], greetings,"
+ ftr_war.0001.desc:0 "Enemies have crossed into the lands of [ftr_defense_head.GetPrimaryTitle.GetNameNoTier], and the [ftr_defense_war.GetName] is upon us. Every banner that can be raised must be raised now, while the roads and fords can still be held.\n\nAs your [liege|E], I summon you to take up arms in our common defense. Gather your men and march to join us."
+ ftr_war.0001.a:0 "My men will march at once."
+ ftr_war.0001.b:0 "Let others answer this summons."
 
  # Game log lines written by debug_log (ARCHITECTURE 3.0). Square brackets start a data function in loc text, so the prefix is (FTR).
  # Assembly switch (ftr_switch_assembly_effect), one key per composition, the key ends with the law key.

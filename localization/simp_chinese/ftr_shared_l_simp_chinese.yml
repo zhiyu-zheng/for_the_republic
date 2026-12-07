@@ -6,10 +6,10 @@
  ftr_call_vassals_to_defense_not_eligible_tt:0 "[recipient.GetShortUIName|U]必须尚未参加或尚未被召集加入这场[war|E]，没有与你或进攻方交战，并且符合这类召集的条件：强制召集时必须是[republican|E]封臣，按好感召集时对你的[opinion|E]必须大于0"
 
  # 给玩家封臣的信件（events/ftr_war_events.txt）
- ftr_war.0001.t:0 "[ROOT.Char.GetTitledFirstName]，"
- ftr_war.0001.desc:0 "敌人正在[ftr_defense_war.GetName]中向[ftr_defense_head.GetPrimaryTitle.GetNameNoTier]进军。作为你的[liege|E]，我召你拿起武器，与我们一同保卫家园。\n\n你愿意响应召唤吗？"
- ftr_war.0001.a:0 "我愿与你并肩作战。"
- ftr_war.0001.b:0 "这场战争与我无关。"
+ ftr_war.0001.t:0 "致[ROOT.Char.GetTitledFirstName]："
+ ftr_war.0001.desc:0 "敌军已踏入[ftr_defense_head.GetPrimaryTitle.GetNameNoTier]的疆土，[ftr_defense_war.GetName]已然打响。趁道路与渡口尚可扼守，凡能举起的旗帜，此刻都须举起。\n\n我以[liege|E]之名，召你执兵共御外侮。速集你的人马，前来会合。"
+ ftr_war.0001.a:0 "我的人马即刻启程。"
+ ftr_war.0001.b:0 "此番征召，恕难从命。"
 
  # debug_log 写入游戏日志的行（ARCHITECTURE 3.0）。本地化文本里方括号会被当成数据函数，所以前缀写成 (FTR)。
  # 议会切换（ftr_switch_assembly_effect），每种议会构成一个键，键名以法律键结尾。

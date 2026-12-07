@@ -7,12 +7,13 @@
 # (term ended, title lost, government changed, type changed) is always cleaned up. The add part runs only for
 # the head holding the confederal law, because republican vassals hold the same type law as their liege.
 
-# Scope: a character. Removes every confederal scripted modifier and the marker flag.
-# Called alone from the law's on_revoke, where the law may still be held when the effect runs.
+# Scope: a character. Removes every confederal scripted modifier and the marker flag, without a log line.
+# Called directly only by the refresh for a character who is still a confederal head: the add part right after it
+# puts the modifiers back and writes its own line, so a removal line there would repeat on every quarterly refresh.
 # Remove template: has_character_modifier guard then remove_character_modifier in
 # common/scripted_effects/00_gdp_guelph_ghibelline_scripted_effects.txt:1429-1432.
 # Flag removal template: remove_character_flag in common/scripted_effects/gdp_republic_effects.txt:252.
-ftr_confederal_remove_modifiers_effect = {
+ftr_confederal_clear_modifiers_effect = {
 	if = {
 		limit = { has_character_flag = ftr_confederal_modifiers_applied }
 		if = {
@@ -36,6 +37,18 @@ ftr_confederal_remove_modifiers_effect = {
 			remove_character_modifier = ftr_confederal_domain_limit_empire_modifier
 		}
 		remove_character_flag = ftr_confederal_modifiers_applied
+	}
+}
+
+# Scope: a character. The same removal plus one log line, for a character who really loses the modifiers:
+# a former head in the refresh, and the law's on_revoke. The law may still be held while on_revoke runs,
+# so the head test cannot be used there and the line is always written.
+# Template for a scripted effect called from inside another one's if block: gdp_found_a_republic_effect calling
+# new_republic_population_effect = yes in common/scripted_effects/gdp_republic_effects.txt:220-231.
+ftr_confederal_remove_modifiers_effect = {
+	if = {
+		limit = { has_character_flag = ftr_confederal_modifiers_applied }
+		ftr_confederal_clear_modifiers_effect = yes
 		# One summary line per removal (ARCHITECTURE 3.0). The character is saved for the loc text.
 		# Template: debug_log = undirected_ghw_debug_loc in common/casus_belli_types/00_religious_war.txt:2360.
 		save_scope_as = ftr_log_head
@@ -44,7 +57,7 @@ ftr_confederal_remove_modifiers_effect = {
 }
 
 # Scope: the head of a Confederal Republic. Adds the modifiers for the current realm and sets the marker flag.
-# Only called from ftr_confederal_refresh_effect after the removal part, so nothing is ever added twice.
+# Only called from ftr_confederal_refresh_effect right after ftr_confederal_clear_modifiers_effect, so nothing is ever added twice.
 # Add template: add_character_modifier for a scaled modifier in
 # common/scripted_effects/00_gdp_guelph_ghibelline_scripted_effects.txt:1433-1436.
 # Flag add template: add_character_flag in common/scripted_effects/gdp_republic_effects.txt:10.
@@ -131,11 +144,17 @@ ftr_confederal_add_modifiers_effect = {
 
 # Scope: a character. The full refresh: removal for anyone marked, then the add part for a confederal head.
 # Called from the law's on_after_pass and from the on_action children in ftr_confederal_on_actions.txt.
+# A head is cleared silently and re-added, and the add line reports the result. Only a marked character who no longer
+# passes ftr_confederal_is_head_trigger gets the removal line. The removal itself is the same in both branches.
+# Template: if with a limit and an else branch in common/on_action/dlc/gdp/gdp_merchant_on_actions.txt:409-431.
 ftr_confederal_refresh_effect = {
-	ftr_confederal_remove_modifiers_effect = yes
 	if = {
 		limit = { ftr_confederal_is_head_trigger = yes }
+		ftr_confederal_clear_modifiers_effect = yes
 		ftr_confederal_add_modifiers_effect = yes
+	}
+	else = {
+		ftr_confederal_remove_modifiers_effect = yes
 	}
 }
 
